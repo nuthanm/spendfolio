@@ -15,8 +15,8 @@ export default async function GoldPage() {
 
   return (
     <AppShellWithModules 
-      title="Gold Accumulation" 
-      subtitle="Track, buy, sell, and set goals for your gold holdings"
+      title="Gold"
+      subtitle="Track what you hold, buy and sell, and set a goal."
       enabledModules={enabled}
     >
       <div className="max-w-4xl mx-auto">

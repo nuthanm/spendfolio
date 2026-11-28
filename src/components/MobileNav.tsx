@@ -68,7 +68,7 @@ export function MobileNav({
                 <button
                   ref={closeRef}
                   type="button"
-                  className="inline-flex h-10 w-10 items-center justify-center border border-line/80 bg-white/50 text-ink transition-colors hover:border-mint hover:bg-white/80"
+                  className="rounded-xl inline-flex h-10 w-10 items-center justify-center border border-line/80 bg-white/50 text-ink transition-colors hover:border-mint hover:bg-white/80"
                   aria-label="Close menu"
                   onClick={() => setOpen(false)}
                 >
@@ -109,7 +109,7 @@ export function MobileNav({
       <button
         ref={openRef}
         type="button"
-        className="mobile-nav-toggle inline-flex h-10 w-10 items-center justify-center border border-line/80 bg-white/50 text-ink transition-colors hover:border-mint hover:bg-white/80"
+        className="rounded-xl mobile-nav-toggle inline-flex h-10 w-10 items-center justify-center border border-line/80 bg-white/50 text-ink transition-colors hover:border-mint hover:bg-white/80"
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={open ? "Close menu" : "Open menu"}

@@ -149,7 +149,7 @@ export function PurchasePaymentsTab({
   return (
     <div className="space-y-6">
       {data.totals.legacyGaps.length > 0 ? (
-        <div className="border border-gold/50 bg-white/70 p-4 text-sm text-ink">
+        <div className="rounded-xl border border-gold/50 bg-white/70 p-4 text-sm text-ink">
           Older snapshot amounts are higher than the payment ledger. Paid totals now come from entries.
           <ul className="mt-2 space-y-1 text-ink-soft">
             {data.totals.legacyGaps.map((gap) => (
@@ -163,7 +163,7 @@ export function PurchasePaymentsTab({
 
       <form onSubmit={onSaveTargets} className="space-y-6">
         <section className="grid gap-3 md:grid-cols-2">
-          <div className="border border-line bg-white/50 p-4">
+          <div className="rounded-xl border border-line bg-white/50 p-4">
             <h3 className="font-bold text-ink">Down payment</h3>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <NumberField label="Percent" value={form.downPaymentPercent} onChange={onPercentChange} />
@@ -175,7 +175,7 @@ export function PurchasePaymentsTab({
             <ProgressBar pct={data.totals.downPaymentProgressPct} />
           </div>
 
-          <div className="border border-line bg-white/50 p-4">
+          <div className="rounded-xl border border-line bg-white/50 p-4">
             <h3 className="font-bold text-ink">Corpus</h3>
             <div className="mt-3">
               <NumberField label="Target" value={form.corpusTarget} onChange={(value) => setForm((prev) => ({ ...prev, corpusTarget: value }))} />
@@ -183,7 +183,7 @@ export function PurchasePaymentsTab({
             <HeadPaid paid={data.totals.costHeads.find((h) => h.category === "Corpus")} />
           </div>
 
-          <div className="border border-line bg-white/50 p-4">
+          <div className="rounded-xl border border-line bg-white/50 p-4">
             <div className="flex items-center justify-between gap-3">
               <h3 className="font-bold text-ink">TDS</h3>
               <label className="flex items-center gap-2 text-sm text-ink">
@@ -207,7 +207,7 @@ export function PurchasePaymentsTab({
             )}
           </div>
 
-          <div className="border border-line bg-white/50 p-4">
+          <div className="rounded-xl border border-line bg-white/50 p-4">
             <h3 className="font-bold text-ink">Registration and stamp duty</h3>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <NumberField label="Registration target" value={form.registrationTarget} onChange={(value) => setForm((prev) => ({ ...prev, registrationTarget: value }))} />
@@ -225,7 +225,7 @@ export function PurchasePaymentsTab({
           </div>
         </section>
 
-        <section className="border border-line bg-white/50 p-5">
+        <section className="rounded-2xl border border-line bg-white/50 p-5">
           <h3 className="font-bold text-ink">Loan</h3>
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <label className="block">
@@ -251,7 +251,7 @@ export function PurchasePaymentsTab({
         </button>
       </form>
 
-      <section className="border border-line bg-white/50 p-5">
+      <section className="rounded-2xl border border-line bg-white/50 p-5">
         <h2 className="text-lg font-bold text-ink">{editingId ? "Edit payment details" : "Add payment details"}</h2>
         <p className="mt-1 text-sm text-ink-soft">Log every builder request or payment as its own entry.</p>
         <form
@@ -308,7 +308,7 @@ export function PurchasePaymentsTab({
         </form>
       </section>
 
-      <section className="border border-line bg-white/50 p-5">
+      <section className="rounded-2xl border border-line bg-white/50 p-5">
         <h2 className="text-lg font-bold text-ink">Payment ledger</h2>
         {groupedLedger.length === 0 ? (
           <p className="mt-3 text-sm text-ink-soft">No purchase payments yet.</p>
@@ -324,7 +324,7 @@ export function PurchasePaymentsTab({
                 </div>
                 <div className="space-y-2">
                   {group.rows.map((row) => (
-                    <div key={row.id} className="flex items-start justify-between gap-3 border border-line/70 bg-white/40 p-3">
+                    <div key={row.id} className="rounded-xl flex items-start justify-between gap-3 border border-line/70 bg-white/40 p-3">
                       <div>
                         <p className="font-medium text-ink">
                           {row.customLabel || row.category}
@@ -352,7 +352,7 @@ export function PurchasePaymentsTab({
         )}
       </section>
 
-      <section className="border border-line bg-white/50 p-5">
+      <section className="rounded-2xl border border-line bg-white/50 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-bold text-ink">Maintenance paid history</h2>
           <div className="flex gap-2">
@@ -379,7 +379,7 @@ export function PurchasePaymentsTab({
           ) : (
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {maintenanceByYear.map((row) => (
-                <div key={row.year} className="border border-line/70 bg-white/40 p-3">
+                <div key={row.year} className="rounded-xl border border-line/70 bg-white/40 p-3">
                   <p className="font-mono text-xs text-ink-soft">{row.year}</p>
                   <p className="mt-1 text-lg font-bold text-ink">{formatINR(row.total)}</p>
                 </div>
@@ -391,7 +391,7 @@ export function PurchasePaymentsTab({
         ) : (
           <div className="mt-4 space-y-2">
             {maintenanceByRate.map(({ rate, until, total }) => (
-              <div key={rate.id} className="border border-line/70 bg-white/40 p-3">
+              <div key={rate.id} className="rounded-xl border border-line/70 bg-white/40 p-3">
                 <p className="font-medium text-ink">
                   {formatINR(rate.ratePerSqft)} / sqft from {rate.effectiveFrom}
                   {until ? ` to ${until}` : " onwards"}
@@ -403,14 +403,14 @@ export function PurchasePaymentsTab({
         )}
       </section>
 
-      <section className="border border-line bg-white/50 p-5">
+      <section className="rounded-2xl border border-line bg-white/50 p-5">
         <h2 className="text-lg font-bold text-ink">Purchase month summary</h2>
         {data.totals.purchaseByMonth.length === 0 ? (
           <p className="mt-3 text-sm text-ink-soft">No purchase entries yet.</p>
         ) : (
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {data.totals.purchaseByMonth.slice(0, 8).map((row) => (
-              <div key={row.monthKey} className="border border-line/70 bg-white/40 p-3">
+              <div key={row.monthKey} className="rounded-xl border border-line/70 bg-white/40 p-3">
                 <p className="font-mono text-xs text-ink-soft">{formatMonthLabel(row.monthKey)}</p>
                 <p className="mt-1 text-lg font-bold text-ink">{formatINR(row.total)}</p>
               </div>

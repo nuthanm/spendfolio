@@ -106,3 +106,42 @@ export function MiniStat({ label, value, note }: { label: string; value: ReactNo
     </div>
   );
 }
+
+/** Grey placeholder block shown while data loads. */
+export function Skeleton({ className = "" }: { className?: string }) {
+  return <div aria-hidden className={`skeleton rounded-lg ${className}`} />;
+}
+
+/** Shape of the Home screen while the monthly numbers load. */
+export function HomeSkeleton() {
+  return (
+    <div role="status" aria-live="polite" className="flex flex-col gap-5">
+      <span className="sr-only">Loading your monthly numbers…</span>
+      <div className="flex gap-3">
+        <Skeleton className="h-11 w-44 rounded-xl" />
+        <Skeleton className="h-11 w-36 rounded-xl" />
+      </div>
+      <div className="rounded-2xl border border-line bg-white/70 p-5">
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="mt-4 h-12 w-64" />
+        <Skeleton className="mt-6 h-2 w-full rounded-full" />
+        <div className="mt-5 grid grid-cols-2 gap-3">
+          <Skeleton className="h-16 rounded-xl" />
+          <Skeleton className="h-16 rounded-xl" />
+        </div>
+      </div>
+      <div className="grid gap-5 lg:grid-cols-3">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="rounded-2xl border border-line bg-white/70 p-5">
+            <Skeleton className="h-4 w-28" />
+            <div className="mt-4 space-y-3">
+              <Skeleton className="h-3 w-full" />
+              <Skeleton className="h-3 w-5/6" />
+              <Skeleton className="h-3 w-4/6" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

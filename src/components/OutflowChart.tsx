@@ -11,13 +11,22 @@ import {
 } from "@/lib/outflow";
 
 const BUCKET_COLOR: Record<OutflowBucketId, string> = {
-  obligations: "#1e4b8a",
-  card: "#4f86c6",
-  aside: "#9ec3e6",
-  living: "#e07a2f",
+  obligations: "var(--chart-1)",
+  card: "var(--chart-2)",
+  aside: "var(--chart-3)",
+  living: "var(--chart-4)",
 };
 
-const LIVING_COLORS = ["#1e4b8a", "#e07a2f", "#7c6bb5", "#d4567a", "#1a8f6e", "#c9a227", "#3d5249"];
+// Theme tokens (globals.css) so the series stay distinct in light and dark mode.
+const LIVING_COLORS = [
+  "var(--chart-1)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+  "var(--chart-6)",
+  "var(--chart-7)",
+  "var(--chart-8)",
+  "var(--chart-9)",
+];
 
 type View = "cash" | "living";
 
@@ -91,7 +100,7 @@ export function OutflowChart({
         </div>
       </div>
 
-      <p className="border border-line bg-white/70 px-4 py-3 text-sm text-ink">
+      <p className="rounded-xl border border-line bg-white/70 px-4 py-3 text-sm text-ink">
         {view === "cash"
           ? analysis.headline
           : `${formatINR(analysis.livingTotal)} is living spend, ${shareOf(analysis.livingTotal, analysis.total)} of the cash that left. ${peakLiving.axisLabel} ${peakLiving.partial ? "is" : "was"} the high month at ${formatINR(peakLiving.living)}${peakLiving.partial ? " so far" : ""}.`}
@@ -100,9 +109,9 @@ export function OutflowChart({
       {view === "cash" ? (
         <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {analysis.buckets.map((bucket) => (
-            <div key={bucket.id} className="border border-line bg-white/60 px-4 py-3">
-              <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-ink-soft">
-                <span className="inline-block h-2.5 w-2.5" style={{ background: BUCKET_COLOR[bucket.id] }} />
+            <div key={bucket.id} className="rounded-xl border border-line bg-white/60 px-4 py-3">
+              <p className="flex items-center gap-2 text-xs font-medium text-ink-soft">
+                <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: BUCKET_COLOR[bucket.id] }} />
                 {bucket.name}
               </p>
               <p className="mt-2 font-mono text-lg font-bold text-ink">{formatINR(bucket.amount)}</p>
@@ -114,7 +123,7 @@ export function OutflowChart({
         </div>
       ) : null}
 
-      <div className="mt-6 border border-line bg-white/50 p-4">
+      <div className="mt-6 rounded-2xl border border-line bg-white/70 p-4">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
           <h3 className="text-sm font-semibold text-ink">
             {view === "cash" ? "Monthly cash outflow" : "Living spend by month"}
@@ -319,7 +328,7 @@ function MonthDetail({
 
   return (
     <div className="mt-4 border-t border-line pt-3">
-      <p className="font-mono text-[11px] uppercase tracking-wider text-ink-soft">
+      <p className="text-xs font-medium text-ink-soft">
         {month.axisLabel}
         {month.partial ? " · month still open" : ""} · {formatINR(view === "cash" ? month.total : month.living)}
       </p>
@@ -363,8 +372,8 @@ function CategoryBars({
                 {category.txns === 1 ? "" : "s"}
               </p>
             </div>
-            <div className="mt-1.5 h-2 w-full bg-paper-deep">
-              <div className="h-full" style={{ width: `${(category.amount / maxCategory) * 100}%`, background: color }} />
+            <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-paper-deep">
+              <div className="h-full rounded-full" style={{ width: `${(category.amount / maxCategory) * 100}%`, background: color }} />
             </div>
           </li>
         );
@@ -376,7 +385,7 @@ function CategoryBars({
 function LegendDot({ color, label }: { color: string; label: string }) {
   return (
     <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-ink-soft">
-      <span className="inline-block h-2.5 w-2.5" style={{ background: color }} />
+      <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: color }} />
       {label}
     </span>
   );
@@ -396,7 +405,7 @@ function ViewButton({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider ${
+      className={`min-h-9 rounded-lg px-3 py-1.5 text-xs font-medium ${
         active ? "bg-ink text-on-ink" : "border border-line bg-white/60 text-ink-soft"
       }`}
     >

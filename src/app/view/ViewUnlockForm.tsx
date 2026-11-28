@@ -26,7 +26,7 @@ export function ViewUnlockForm({ token }: { token: string }) {
   }
 
   return (
-    <form className="mx-auto max-w-md border border-line bg-white/50 p-5" onSubmit={onSubmit}>
+    <form className="rounded-2xl mx-auto max-w-md border border-line bg-white/50 p-5" onSubmit={onSubmit}>
       <h1 className="text-2xl font-bold text-ink">Private view</h1>
       <p className="mt-2 text-sm text-ink-soft">
         Enter the view password. This opens a read-only copy of expenses, categories, and summaries.
@@ -44,7 +44,7 @@ export function ViewUnlockForm({ token }: { token: string }) {
           onChange={(event) => setPassword(event.target.value)}
         />
       </label>
-      {error ? <p className="mt-3 text-sm text-coral">{error}</p> : null}
+      {error ? <p role="alert" className="mt-3 text-sm text-coral">{error}</p> : null}
       <button
         type="submit"
         className="btn-primary mt-5 w-full py-3 text-sm font-medium disabled:opacity-60"

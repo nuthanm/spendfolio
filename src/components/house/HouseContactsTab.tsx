@@ -49,7 +49,7 @@ export function HouseContactsTab({
   }
 
   return (
-    <section className="border border-line bg-white/50 p-5">
+    <section className="rounded-2xl border border-line bg-white/50 p-5">
       <h2 className="text-lg font-bold text-ink">{editingId ? "Edit contact" : "House contacts"}</h2>
       <p className="mt-1 text-sm text-ink-soft">
         Store maid, milk, electrician, and other people tied to this property only.
@@ -132,7 +132,7 @@ export function HouseContactsTab({
       {contacts.length > 0 ? (
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {contacts.map((contact) => (
-            <div key={contact.id} className="border border-line/70 bg-white/40 p-3">
+            <div key={contact.id} className="rounded-xl border border-line/70 bg-white/40 p-3">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="font-medium text-ink">{contact.department || "General"}</p>

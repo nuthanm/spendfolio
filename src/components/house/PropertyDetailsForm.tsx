@@ -157,7 +157,7 @@ export function PropertyDetailsForm({
 
   return (
     <form onSubmit={onSave} className="space-y-6">
-      <section className="border border-line bg-white/50 p-5">
+      <section className="rounded-2xl border border-line bg-white/50 p-5">
         <h2 className="text-lg font-bold text-ink">Add your house information details</h2>
         <p className="mt-1 text-sm text-ink-soft">
           Store one record per house, land, apartment, or commercial place.
@@ -217,7 +217,7 @@ export function PropertyDetailsForm({
         </div>
       </section>
 
-      <section className="border border-line bg-white/50 p-5">
+      <section className="rounded-2xl border border-line bg-white/50 p-5">
         <h2 className="text-lg font-bold text-ink">Project information</h2>
         <p className="mt-1 text-sm text-ink-soft">Carpet, built-up, and super built-up are all optional.</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -249,7 +249,7 @@ export function PropertyDetailsForm({
         </div>
       </section>
 
-      <section className="border border-line bg-white/50 p-5">
+      <section className="rounded-2xl border border-line bg-white/50 p-5">
         <h2 className="text-lg font-bold text-ink">Maintenance per sqft</h2>
         <p className="mt-1 text-sm text-ink-soft">
           Rate changes are stored as a timeline. Cash paid is logged on Purchase and Living tabs.
@@ -283,7 +283,7 @@ export function PropertyDetailsForm({
             {form.maintenanceRates.map((rate, index) => {
               const until = ratePeriodEnd(form.maintenanceRates, index);
               return (
-                <div key={rate.id} className="flex items-start justify-between gap-3 border border-line/70 bg-white/40 p-3">
+                <div key={rate.id} className="rounded-xl flex items-start justify-between gap-3 border border-line/70 bg-white/40 p-3">
                   <div>
                     <p className="font-medium text-ink">{formatINR(rate.ratePerSqft)} / sqft</p>
                     <p className="font-mono text-xs text-ink-soft">
@@ -311,7 +311,7 @@ export function PropertyDetailsForm({
         ) : null}
       </section>
 
-      <section className="border border-line bg-white/50 p-5">
+      <section className="rounded-2xl border border-line bg-white/50 p-5">
         <h2 className="text-lg font-bold text-ink">Benefits provided</h2>
         <p className="mt-1 text-sm text-ink-soft">Pick a benefit, then add the detail and value.</p>
         <div className="mt-4 grid gap-3 md:grid-cols-2">
@@ -360,7 +360,7 @@ export function PropertyDetailsForm({
         {form.benefits.length > 0 ? (
           <div className="mt-4 flex flex-wrap gap-2">
             {form.benefits.map((benefit) => (
-              <span key={benefit.id} className="inline-flex items-center gap-2 border border-line bg-white/70 px-3 py-1.5 text-xs">
+              <span key={benefit.id} className="rounded-xl inline-flex items-center gap-2 border border-line bg-white/70 px-3 py-1.5 text-xs">
                 <span className="font-medium text-ink">
                   {benefit.type === "Other" ? benefit.label || "Other" : benefit.type}
                 </span>
@@ -384,7 +384,7 @@ export function PropertyDetailsForm({
         ) : null}
       </section>
 
-      <section className="border border-line bg-white/50 p-5">
+      <section className="rounded-2xl border border-line bg-white/50 p-5">
         <h2 className="text-lg font-bold text-ink">Monthly living budget</h2>
         <p className="mt-1 text-sm text-ink-soft">Used on the Living expenses tab to compare spend against plan.</p>
         <div className="mt-4 max-w-xs">

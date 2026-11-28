@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AnimatedNumber } from "@/components/AnimatedNumber";
+import { formatShortDate } from "@/lib/dates";
 import {
   buyMetal,
   sellMetal,
@@ -429,7 +430,7 @@ export function MetalPageClient({
     setLoading(false);
   };
 
-  const plColor = (pl: number) => (pl >= 0 ? "text-green-600" : "text-red-600");
+  const plColor = (pl: number) => (pl >= 0 ? "text-safe" : "text-debt");
   const plIcon = (pl: number) => (pl >= 0 ? "↑" : "↓");
 
   return (
@@ -437,8 +438,8 @@ export function MetalPageClient({
       {/* Overview Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* Total Holding */}
-        <div className="rounded-lg border border-line/60 bg-white/40 p-4 backdrop-blur-sm">
-          <div className="text-xs font-medium text-ink-soft">Total {capitalLabel}</div>
+        <div className="rounded-2xl border border-line bg-white/70 p-4">
+          <div className="text-xs font-medium text-ink-soft">{capitalLabel} held</div>
           <div className="mt-1 text-2xl font-bold text-ink">
             {formatGrams(holding.totalGrams)}g
           </div>
@@ -446,26 +447,41 @@ export function MetalPageClient({
         </div>
 
         {/* Current Value */}
-        <div className="rounded-lg border border-line/60 bg-white/40 p-4 backdrop-blur-sm">
-          <div className="text-xs font-medium text-ink-soft">Current Value</div>
-          <div className="mt-1 text-2xl font-bold text-ink">
-            <AnimatedNumber value={holding.currentValue} format={formatCurrency} />
-          </div>
-          <div className="mt-2 text-xs text-ink-soft">
-            @ {formatCurrency(holding.currentRate || 0)}/g
-          </div>
+        <div className="rounded-2xl border border-line bg-white/70 p-4">
+          <div className="text-xs font-medium text-ink-soft">Current value</div>
+          {holding.currentRate ? (
+            <>
+              <div className="mt-1 text-2xl font-bold text-ink">
+                <AnimatedNumber value={holding.currentValue} format={formatCurrency} />
+              </div>
+              <div className="mt-2 text-xs text-ink-soft">
+                at {formatCurrency(holding.currentRate)}/g
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="mt-1 text-lg font-semibold text-ink-soft">No rate yet</div>
+              <button
+                type="button"
+                onClick={() => setTab("rate")}
+                className="mt-3 text-xs font-medium text-gold hover:underline"
+              >
+                Set today&apos;s rate →
+              </button>
+            </>
+          )}
         </div>
 
         {/* Goal Progress */}
         {holding.goalGrams ? (
-          <div className="rounded-lg border border-line/60 bg-white/40 p-4 backdrop-blur-sm">
-            <div className="text-xs font-medium text-ink-soft">Goal Progress</div>
+          <div className="rounded-2xl border border-line bg-white/70 p-4">
+            <div className="text-xs font-medium text-ink-soft">Goal progress</div>
             <div className="mt-1 text-2xl font-bold text-ink">
               {holding.progressPercent.toFixed(0)}%
             </div>
             <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-line/30">
               <div
-                className="h-full bg-gradient-to-r from-amber-400 to-amber-500 transition-all duration-300"
+                className="h-full bg-gold transition-all duration-300"
                 style={{ width: `${Math.min(100, holding.progressPercent)}%` }}
               />
             </div>
@@ -474,12 +490,13 @@ export function MetalPageClient({
             </div>
           </div>
         ) : (
-          <div className="rounded-lg border border-line/60 bg-white/40 p-4 backdrop-blur-sm">
+          <div className="rounded-2xl border border-line bg-white/70 p-4">
             <div className="text-xs font-medium text-ink-soft">Goal</div>
             <div className="mt-1 text-lg font-semibold text-ink-soft">Not set</div>
             <button
+              type="button"
               onClick={() => setTab("goal")}
-              className="mt-3 text-xs text-amber-600 hover:text-amber-700"
+              className="mt-3 text-xs font-medium text-gold hover:underline"
             >
               Set goal →
             </button>
@@ -487,39 +504,46 @@ export function MetalPageClient({
         )}
 
         {/* Total Investment */}
-        <div className="rounded-lg border border-line/60 bg-white/40 p-4 backdrop-blur-sm">
-          <div className="text-xs font-medium text-ink-soft">Total Investment</div>
+        <div className="rounded-2xl border border-line bg-white/70 p-4">
+          <div className="text-xs font-medium text-ink-soft">Total invested</div>
           <div className="mt-1 text-2xl font-bold text-ink">
             {formatCurrency(holding.totalGrams * holding.averageCostPerGram)}
           </div>
-          <div className="mt-2 text-xs text-ink-soft">
-            Unrealized gain:{" "}
-            {formatCurrency(holding.currentValue - holding.totalGrams * holding.averageCostPerGram)}
-          </div>
+          {holding.currentRate ? (
+            <div className={`mt-2 text-xs font-medium ${plColor(holding.currentValue - holding.totalGrams * holding.averageCostPerGram)}`}>
+              {plIcon(holding.currentValue - holding.totalGrams * holding.averageCostPerGram)} Unrealised{" "}
+              {holding.currentValue - holding.totalGrams * holding.averageCostPerGram >= 0 ? "gain" : "loss"}{" "}
+              {formatCurrency(Math.abs(holding.currentValue - holding.totalGrams * holding.averageCostPerGram))}
+            </div>
+          ) : (
+            <div className="mt-2 text-xs text-ink-soft">Gain or loss shows once a rate is set.</div>
+          )}
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-line/60">
-        <div className="flex gap-2">
+      <div className="-mx-1 overflow-x-auto border-b border-line/60 px-1">
+        <div className="flex gap-1">
           {(
             [
               { id: "overview", label: "Overview" },
               { id: "buy", label: "Buy" },
               { id: "sell", label: "Sell" },
-              { id: "rate", label: "Set Rate" },
+              { id: "rate", label: "Set rate" },
               { id: "goal", label: "Goal" },
             ] as const
           ).map((t) => (
             <button
               key={t.id}
+              type="button"
+              aria-pressed={tab === t.id}
               onClick={() => {
                 setTab(t.id);
                 setError("");
                 setEditingTransaction(null);
               }}
               data-active={tab === t.id}
-              className="px-4 py-2 text-sm font-medium text-ink-soft transition-colors hover:text-ink data-[active=true]:border-b-2 data-[active=true]:border-amber-500 data-[active=true]:text-ink"
+              className="min-h-11 whitespace-nowrap border-b-2 border-transparent px-4 py-2 text-sm font-medium text-ink-soft transition-colors hover:text-ink data-[active=true]:border-gold data-[active=true]:text-ink"
             >
               {t.label}
             </button>
@@ -533,16 +557,16 @@ export function MetalPageClient({
         {tab === "overview" && (
           <div>
             {holding.notes && (
-              <div className="mb-4 rounded-lg border border-line/60 bg-white/40 p-4 backdrop-blur-sm">
+              <div className="mb-4 rounded-2xl border border-line bg-white/70 p-4">
                 <div className="text-xs font-medium text-ink-soft mb-1">Notes</div>
                 <div className="text-sm text-ink">{holding.notes}</div>
               </div>
             )}
 
             <div>
-              <h3 className="mb-3 text-sm font-semibold text-ink">Transaction History</h3>
+              <h3 className="mb-3 text-sm font-semibold text-ink">Transaction history</h3>
               {transactions.length === 0 ? (
-                <div className="rounded-lg border border-line/60 bg-white/40 p-8 text-center backdrop-blur-sm">
+                <div className="rounded-2xl border border-line bg-white/70 p-8 text-center">
                   <div className="text-sm text-ink-soft">No transactions yet</div>
                 </div>
               ) : (
@@ -550,15 +574,15 @@ export function MetalPageClient({
                   {transactions.map((tx) => (
                     <div
                       key={tx.id}
-                      className="flex items-center justify-between rounded-lg border border-line/60 bg-white/40 p-3 backdrop-blur-sm hover:bg-white/50"
+                      className="flex items-center justify-between rounded-2xl border border-line bg-white/70 p-3 hover:border-mint"
                     >
                       <div className="flex-1">
                         <div className="flex items-center gap-2">
                           <span
-                            className={`inline-block px-2 py-1 text-xs font-medium rounded ${
+                            className={`inline-block rounded-full px-2.5 py-1 text-xs font-semibold ${
                               tx.type === "buy"
-                                ? "bg-green-100 text-green-700"
-                                : "bg-red-100 text-red-700"
+                                ? "status-safe"
+                                : "status-debt"
                             }`}
                           >
                             {tx.type === "buy" ? "Buy" : "Sell"}
@@ -566,7 +590,7 @@ export function MetalPageClient({
                           <span className="text-sm font-medium text-ink">
                             {formatGrams(tx.grams)}g @ {formatCurrency(tx.ratePerGram)}/g
                           </span>
-                          <span className="text-xs text-ink-soft">{tx.date}</span>
+                          <span className="text-xs text-ink-soft">{formatShortDate(tx.date)}</span>
                         </div>
                         {tx.note && (
                           <div className="mt-1 text-xs text-ink-soft">{tx.note}</div>
@@ -590,8 +614,8 @@ export function MetalPageClient({
                             {formatCurrency(tx.totalAmount)}
                           </div>
                         </div>
-                        <button onClick={() => startEdit(tx)} className="text-xs text-ink-soft hover:text-amber-700">Edit</button>
-                        <button onClick={() => handleDeleteTransaction(tx.id)} className="text-xs text-ink-soft hover:text-red-600">✕</button>
+                        <button type="button" onClick={() => startEdit(tx)} className="min-h-9 rounded-lg px-2 text-xs font-medium text-ink-soft hover:bg-gold/10 hover:text-gold">Edit</button>
+                        <button type="button" aria-label="Delete transaction" onClick={() => handleDeleteTransaction(tx.id)} className="min-h-9 rounded-lg px-2 text-xs font-medium text-ink-soft hover:bg-coral/10 hover:text-coral">Delete</button>
                       </div>
                     </div>
                   ))}
@@ -605,9 +629,9 @@ export function MetalPageClient({
         {tab === "buy" && (
           <form action={editingTransaction?.type === "buy" ? handleUpdatePurchase : handleBuy} className="space-y-3">
             {editingTransaction?.type === "buy" && (
-              <div className="flex items-center justify-between rounded border border-amber-300 bg-amber-50/60 px-3 py-2 text-xs text-ink">
+              <div className="notice-warn flex items-center justify-between text-xs">
                 <span>Editing buy transaction</span>
-                <button type="button" onClick={cancelEdit} className="text-amber-700 hover:text-amber-800">Cancel</button>
+                <button type="button" onClick={cancelEdit} className="font-medium text-gold hover:underline">Cancel</button>
               </div>
             )}
             <div>
@@ -618,7 +642,7 @@ export function MetalPageClient({
                 required
                 value={buyDetails.date}
                 onChange={(event) => setBuyDetails((current) => ({ ...current, date: event.target.value }))}
-                className="w-full rounded border border-line/60 bg-white/40 px-3 py-2 text-sm text-ink placeholder:text-ink-soft focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+                className="field text-sm"
               />
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -631,7 +655,7 @@ export function MetalPageClient({
                     ...current,
                     itemType: event.target.value,
                   }))}
-                  className="w-full rounded border border-line/60 bg-white/40 px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+                  className="field text-sm"
                 >
                   {isGold ? (
                     <>
@@ -658,7 +682,7 @@ export function MetalPageClient({
                     value={buyDetails.customItemType}
                     onChange={(event) => setBuyDetails((current) => ({ ...current, customItemType: event.target.value }))}
                     placeholder="e.g., pendant"
-                    className="w-full rounded border border-line/60 bg-white/40 px-3 py-2 text-sm text-ink placeholder:text-ink-soft focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+                    className="field text-sm"
                   />
                 </div>
               )}
@@ -672,7 +696,7 @@ export function MetalPageClient({
                     ...current,
                     purity: event.target.value as "24k" | "22k" | "18k",
                   }))}
-                  className="w-full rounded border border-line/60 bg-white/40 px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+                  className="field text-sm"
                 >
                   <option value="24k">24K</option>
                   <option value="22k">22K</option>
@@ -688,7 +712,7 @@ export function MetalPageClient({
                   required
                   value={buyDetails.quantity}
                   onChange={(event) => setBuyDetails((current) => ({ ...current, quantity: event.target.value }))}
-                  className="w-full rounded border border-line/60 bg-white/40 px-3 py-2 text-sm text-ink placeholder:text-ink-soft focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+                  className="field text-sm"
                 />
               </div>
               <div>
@@ -701,7 +725,7 @@ export function MetalPageClient({
                   required
                   value={buyDetails.grams}
                   onChange={(event) => setBuyDetails((current) => ({ ...current, grams: event.target.value }))}
-                  className="w-full rounded border border-line/60 bg-white/40 px-3 py-2 text-sm text-ink placeholder:text-ink-soft focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+                  className="field text-sm"
                 />
               </div>
               <div>
@@ -716,7 +740,7 @@ export function MetalPageClient({
                   required
                   value={buyDetails.rate}
                   onChange={(event) => setBuyDetails((current) => ({ ...current, rate: event.target.value }))}
-                  className="w-full rounded border border-line/60 bg-white/40 px-3 py-2 text-sm text-ink placeholder:text-ink-soft focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+                  className="field text-sm"
                 />
               </div>
             </div>
@@ -731,7 +755,7 @@ export function MetalPageClient({
                   placeholder="0"
                   value={buyDetails.makingCharge}
                   onChange={(event) => setBuyDetails((current) => ({ ...current, makingCharge: event.target.value }))}
-                  className="w-full rounded border border-line/60 bg-white/40 px-3 py-2 text-sm text-ink placeholder:text-ink-soft focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+                  className="field text-sm"
                 />
                 <div className="mt-1 text-xs text-ink-soft">{makingChargePercent.toFixed(2)}% of {capitalLabel.toLowerCase()} value</div>
               </div>
@@ -745,7 +769,7 @@ export function MetalPageClient({
                   placeholder="0"
                   value={buyDetails.igstAmount}
                   onChange={(event) => setBuyDetails((current) => ({ ...current, igstAmount: event.target.value }))}
-                  className="w-full rounded border border-line/60 bg-white/40 px-3 py-2 text-sm text-ink placeholder:text-ink-soft focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+                  className="field text-sm"
                 />
               </div>
               <div>
@@ -758,7 +782,7 @@ export function MetalPageClient({
                   placeholder="0"
                   value={buyDetails.sgstAmount}
                   onChange={(event) => setBuyDetails((current) => ({ ...current, sgstAmount: event.target.value }))}
-                  className="w-full rounded border border-line/60 bg-white/40 px-3 py-2 text-sm text-ink placeholder:text-ink-soft focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+                  className="field text-sm"
                 />
               </div>
               <div>
@@ -771,7 +795,7 @@ export function MetalPageClient({
                   placeholder="0"
                   value={buyDetails.additionalAmount}
                   onChange={(event) => setBuyDetails((current) => ({ ...current, additionalAmount: event.target.value }))}
-                  className="w-full rounded border border-line/60 bg-white/40 px-3 py-2 text-sm text-ink placeholder:text-ink-soft focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+                  className="field text-sm"
                 />
               </div>
               <div>
@@ -785,11 +809,11 @@ export function MetalPageClient({
                   placeholder="0"
                   value={buyDetails.discountPercent}
                   onChange={(event) => setBuyDetails((current) => ({ ...current, discountPercent: event.target.value }))}
-                  className="w-full rounded border border-line/60 bg-white/40 px-3 py-2 text-sm text-ink placeholder:text-ink-soft focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+                  className="field text-sm"
                 />
               </div>
             </div>
-            <div className="rounded border border-amber-300/70 bg-amber-50/60 px-3 py-2 text-sm text-ink">
+            <div className="notice-warn">
               <div>Purchase subtotal: <span className="font-semibold">{formatCurrency(subtotal)}</span></div>
               <div className="mt-1">Final value after discount: <span className="font-semibold">{formatCurrency(discountedValue)}</span></div>
             </div>
@@ -801,14 +825,14 @@ export function MetalPageClient({
                 placeholder="e.g., Purchased from jeweler"
                 value={buyDetails.note}
                 onChange={(event) => setBuyDetails((current) => ({ ...current, note: event.target.value }))}
-                className="w-full rounded border border-line/60 bg-white/40 px-3 py-2 text-sm text-ink placeholder:text-ink-soft focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+                className="field text-sm"
               />
             </div>
-            {error && <div className="rounded bg-red-100 p-2 text-xs text-red-700">{error}</div>}
+            {error && <div role="alert" className="notice-error text-xs">{error}</div>}
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded bg-green-600 px-4 py-2 text-sm font-medium text-[#ffffff] hover:bg-green-700 disabled:opacity-50"
+              className="btn-primary w-full px-4 py-2 text-sm font-medium disabled:opacity-50"
             >
               {loading ? (editingTransaction?.type === "buy" ? "Saving..." : "Adding...") : (editingTransaction?.type === "buy" ? "Save Buy Changes" : "Add Purchase")}
             </button>
@@ -819,12 +843,12 @@ export function MetalPageClient({
         {tab === "sell" && (
           <form action={handleSell} className="space-y-3">
             {editingTransaction?.type === "sell" && (
-              <div className="flex items-center justify-between rounded border border-amber-300 bg-amber-50/60 px-3 py-2 text-xs text-ink">
+              <div className="notice-warn flex items-center justify-between text-xs">
                 <span>Editing sell transaction</span>
-                <button type="button" onClick={cancelEdit} className="text-amber-700 hover:text-amber-800">Cancel</button>
+                <button type="button" onClick={cancelEdit} className="font-medium text-gold hover:underline">Cancel</button>
               </div>
             )}
-            <div className="rounded-lg border border-line/60 bg-white/40 p-3 backdrop-blur-sm">
+            <div className="rounded-2xl border border-line bg-white/70 p-3">
               <div className="text-xs text-ink-soft">Available to sell</div>
               <div className="text-lg font-bold text-ink">{formatGrams(holding.totalGrams)}g</div>
             </div>
@@ -836,7 +860,7 @@ export function MetalPageClient({
                 required
                 value={sellDetails.date}
                 onChange={(event) => setSellDetails((current) => ({ ...current, date: event.target.value }))}
-                className="w-full rounded border border-line/60 bg-white/40 px-3 py-2 text-sm text-ink placeholder:text-ink-soft focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+                className="field text-sm"
               />
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -850,7 +874,7 @@ export function MetalPageClient({
                   required
                   value={sellDetails.grams}
                   onChange={(event) => setSellDetails((current) => ({ ...current, grams: event.target.value }))}
-                  className="w-full rounded border border-line/60 bg-white/40 px-3 py-2 text-sm text-ink placeholder:text-ink-soft focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+                  className="field text-sm"
                 />
               </div>
               <div>
@@ -865,7 +889,7 @@ export function MetalPageClient({
                   required
                   value={sellDetails.rate}
                   onChange={(event) => setSellDetails((current) => ({ ...current, rate: event.target.value }))}
-                  className="w-full rounded border border-line/60 bg-white/40 px-3 py-2 text-sm text-ink placeholder:text-ink-soft focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+                  className="field text-sm"
                 />
               </div>
             </div>
@@ -877,14 +901,14 @@ export function MetalPageClient({
                 placeholder="e.g., Sold to jeweler"
                 value={sellDetails.note}
                 onChange={(event) => setSellDetails((current) => ({ ...current, note: event.target.value }))}
-                className="w-full rounded border border-line/60 bg-white/40 px-3 py-2 text-sm text-ink placeholder:text-ink-soft focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+                className="field text-sm"
               />
             </div>
-            {error && <div className="rounded bg-red-100 p-2 text-xs text-red-700">{error}</div>}
+            {error && <div role="alert" className="notice-error text-xs">{error}</div>}
             <button
               type="submit"
               disabled={loading || holding.totalGrams === 0}
-              className="w-full rounded bg-red-600 px-4 py-2 text-sm font-medium text-[#ffffff] hover:bg-red-700 disabled:opacity-50"
+              className="btn-danger w-full px-4 py-2 text-sm font-medium disabled:opacity-50"
             >
               {loading ? (editingTransaction?.type === "sell" ? "Saving..." : "Selling...") : (editingTransaction?.type === "sell" ? "Save Sell Changes" : "Sell")}
             </button>
@@ -894,7 +918,7 @@ export function MetalPageClient({
         {/* Set Rate Tab */}
         {tab === "rate" && (
           <form action={handleUpdateRate} className="space-y-3">
-            <div className="rounded-lg border border-line/60 bg-white/40 p-3 backdrop-blur-sm">
+            <div className="rounded-2xl border border-line bg-white/70 p-3">
               <div className="text-xs text-ink-soft">Current market rate</div>
               <div className="text-lg font-bold text-ink">
                 {formatCurrency(holding.currentRate || 0)}/gram
@@ -911,14 +935,14 @@ export function MetalPageClient({
                 defaultValue={holding.currentRate || ""}
                 placeholder="5000"
                 required
-                className="w-full rounded border border-line/60 bg-white/40 px-3 py-2 text-sm text-ink placeholder:text-ink-soft focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+                className="field text-sm"
               />
             </div>
-            {error && <div className="rounded bg-red-100 p-2 text-xs text-red-700">{error}</div>}
+            {error && <div role="alert" className="notice-error text-xs">{error}</div>}
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded bg-amber-600 px-4 py-2 text-sm font-medium text-[#ffffff] hover:bg-amber-700 disabled:opacity-50"
+              className="btn-primary w-full px-4 py-2 text-sm font-medium disabled:opacity-50"
             >
               {loading ? "Updating..." : "Update Rate"}
             </button>
@@ -929,7 +953,7 @@ export function MetalPageClient({
         {tab === "goal" && (
           <form action={handleSetGoal} className="space-y-3">
             {holding.goalGrams && (
-              <div className="rounded-lg border border-line/60 bg-white/40 p-3 backdrop-blur-sm">
+              <div className="rounded-2xl border border-line bg-white/70 p-3">
                 <div className="text-xs text-ink-soft">Current goal</div>
                 <div className="text-lg font-bold text-ink">
                   {formatGrams(holding.goalGrams)}g
@@ -945,7 +969,7 @@ export function MetalPageClient({
                 step="any"
                 defaultValue={holding.goalGrams || ""}
                 placeholder="100"
-                className="w-full rounded border border-line/60 bg-white/40 px-3 py-2 text-sm text-ink placeholder:text-ink-soft focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+                className="field text-sm"
               />
             </div>
             <div>
@@ -954,7 +978,7 @@ export function MetalPageClient({
                 type="date"
                 name="goalDate"
                 defaultValue={holding.goalDate || ""}
-                className="w-full rounded border border-line/60 bg-white/40 px-3 py-2 text-sm text-ink placeholder:text-ink-soft focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+                className="field text-sm"
               />
             </div>
             <div>
@@ -964,14 +988,14 @@ export function MetalPageClient({
                 defaultValue={holding.notes}
                 placeholder="Why are you accumulating gold?"
                 rows={3}
-                className="w-full rounded border border-line/60 bg-white/40 px-3 py-2 text-sm text-ink placeholder:text-ink-soft focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+                className="field text-sm"
               />
             </div>
-            {error && <div className="rounded bg-red-100 p-2 text-xs text-red-700">{error}</div>}
+            {error && <div role="alert" className="notice-error text-xs">{error}</div>}
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded bg-amber-600 px-4 py-2 text-sm font-medium text-[#ffffff] hover:bg-amber-700 disabled:opacity-50"
+              className="btn-primary w-full px-4 py-2 text-sm font-medium disabled:opacity-50"
             >
               {loading ? "Saving..." : "Save Goal"}
             </button>

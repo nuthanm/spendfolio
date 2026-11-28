@@ -60,10 +60,11 @@ export default function TwoFactorClient() {
   return (
     <div className="min-h-screen formula-wash">
       <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-5 py-12">
-        <Link href="/login" className="mb-10 text-sm text-ink-soft hover:text-ink">
+        <Link href="/login" className="mb-6 inline-flex min-h-10 items-center text-sm text-ink-soft hover:text-ink">
           ← Back
         </Link>
 
+        <div className="rounded-3xl border border-line bg-white/80 p-6 shadow-[var(--shadow-soft)] backdrop-blur-sm sm:p-8">
         <h1 className="text-3xl font-bold tracking-tight text-ink anim-rise">Authenticator</h1>
         <p className="mt-2 text-ink-soft anim-rise-delay-1">
           {isSetup
@@ -72,9 +73,9 @@ export default function TwoFactorClient() {
         </p>
 
         {setup ? (
-          <div className="mt-6 border border-line bg-white/50 p-4 anim-rise-delay-1">
+          <div className="mt-6 rounded-2xl border border-line bg-paper/60 p-4 anim-rise-delay-1">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={setup.qrDataUrl} alt="2FA QR code" className="mx-auto h-44 w-44" />
+            <img src={setup.qrDataUrl} alt="2FA QR code" className="mx-auto h-44 w-44 rounded-xl bg-[#ffffff] p-2" />
             <p className="mt-3 break-all text-center font-mono text-[11px] text-ink-soft">
               {setup.secret}
             </p>
@@ -91,6 +92,7 @@ export default function TwoFactorClient() {
                 }}
                 className="field h-12 min-w-0 px-0 text-center font-mono text-lg sm:h-14 sm:text-xl"
                 inputMode="numeric"
+                autoComplete={i === 0 ? "one-time-code" : "off"}
                 maxLength={1}
                 value={d}
                 onChange={(e) => updateDigit(i, e.target.value)}
@@ -103,15 +105,16 @@ export default function TwoFactorClient() {
               />
             ))}
           </div>
-          {error ? <p className="mt-3 text-sm text-coral">{error}</p> : null}
+          {error ? <p role="alert" className="mt-3 text-sm text-coral">{error}</p> : null}
           <button
             type="submit"
             disabled={pending || digits.join("").length !== 6}
-            className="btn-primary mt-6 w-full py-3 text-sm font-medium disabled:opacity-60"
+            className="btn-primary mt-6 min-h-12 w-full py-3 text-sm font-semibold disabled:opacity-60"
           >
             {pending ? "Verifying…" : "Verify & open ledger"}
           </button>
         </form>
+        </div>
       </div>
     </div>
   );

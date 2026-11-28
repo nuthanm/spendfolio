@@ -5,7 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { AnimatedNumber } from "@/components/AnimatedNumber";
 import { DATA_CHANGED_EVENT } from "@/components/QuickAddSheet";
-import { Badge, Card, CardHeader, MiniStat, ProgressBar, type Tone } from "@/components/ui";
+import { Badge, Card, CardHeader, HomeSkeleton, MiniStat, ProgressBar, type Tone } from "@/components/ui";
+import { formatShortDate } from "@/lib/dates";
 import { CloseIcon } from "@/components/icons";
 import { getDashboardData } from "@/lib/actions/dashboard";
 import { recordRecurringDebit } from "@/lib/actions/expenses";
@@ -123,8 +124,8 @@ export default function DashboardClient({
       return <p className="font-mono text-sm text-ink-soft">No summary for this view.</p>;
     }
     return (
-      <AppShell title="Home" subtitle="Loading your monthly math…">
-        <p className="font-mono text-sm text-ink-soft">Calculating…</p>
+      <AppShell title="Home">
+        <HomeSkeleton />
       </AppShell>
     );
   }
@@ -334,7 +335,7 @@ function WhereItWent({ data }: { data: Dash }) {
                     {tile.items.map((item) => (
                       <li key={item.id} className="flex items-start justify-between gap-3 text-xs">
                         <span className="min-w-0">
-                          <span className="block font-mono text-ink-soft">{item.date}</span>
+                          <span className="block text-ink-soft">{formatShortDate(item.date)}</span>
                           <span className="block truncate text-ink">
                             {item.remarks?.trim() ? item.remarks : tile.label}
                             {item.recurring ? <span className="ml-1.5 text-warn">recurring</span> : null}
@@ -388,7 +389,7 @@ function ComingUp({
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-medium text-ink">{r.title}</span>
                   <span className={`block text-xs ${urgent ? "text-warn" : "text-ink-soft"}`}>
-                    {r.due} · {when}
+                    {formatShortDate(r.due)} · {when}
                     {r.recurring ? " · monthly" : ""}
                   </span>
                 </span>
@@ -518,7 +519,7 @@ function RecentWithRemarks({ data, readOnly }: { data: Dash; readOnly: boolean }
               <div className="min-w-0">
                 <p className="text-sm font-medium text-ink">
                   {e.label}
-                  <span className="ml-2 font-mono text-xs font-normal text-ink-soft">{e.date}</span>
+                  <span className="ml-2 text-xs font-normal text-ink-soft">{formatShortDate(e.date)}</span>
                   {e.recurring ? <span className="ml-2 text-xs text-warn">monthly</span> : null}
                 </p>
                 {e.remarks ? <p className="mt-0.5 text-sm text-ink-soft">{e.remarks}</p> : null}

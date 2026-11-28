@@ -247,7 +247,7 @@ export default function ImportPage() {
 
   return (
     <AppShell
-      title="Import existing file"
+      title="Import"
       subtitle="Supports multi-sheet Excel ledgers like Date + Expenses on + Amount + Remarks — blank dates carry forward from the last filled day."
     >
       <ol className="mb-8 flex flex-wrap gap-3 font-mono text-xs anim-rise">
@@ -270,7 +270,7 @@ export default function ImportPage() {
       </ol>
 
       {step === "upload" ? (
-        <div className="border border-dashed border-line bg-white/40 p-10 text-center anim-rise-delay-1">
+        <div className="rounded-xl border border-dashed border-line bg-white/40 p-10 text-center anim-rise-delay-1">
           <p className="text-lg font-semibold text-ink">Drop your ledger file</p>
           <p className="mt-2 text-sm text-ink-soft">
             .xlsx / .csv — columns like Date, Expenses on, Amount, Remarks. All sheets are
@@ -290,8 +290,8 @@ export default function ImportPage() {
 
       {step === "preview" ? (
         <div className="space-y-6 anim-rise-delay-1">
-          <div className="border border-line bg-white/50 p-5">
-            <p className="font-mono text-[11px] uppercase tracking-wider text-ink-soft">File</p>
+          <div className="rounded-2xl border border-line bg-white/50 p-5">
+            <p className="text-xs font-medium text-ink-soft">File</p>
             <p className="mt-1 font-medium text-ink">{fileName}</p>
             <p className="mt-3 text-sm text-ink-soft">
               Mapped {rows.length} expense rows
@@ -334,7 +334,7 @@ export default function ImportPage() {
             ) : null}
           </div>
 
-          <div className="overflow-x-auto border border-line bg-white/50">
+          <div className="rounded-xl overflow-x-auto border border-line bg-white/50">
             <table className="w-full min-w-[800px] text-left text-sm">
               <thead className="border-b border-line bg-paper-deep/60 font-mono text-[11px] uppercase tracking-wider text-ink-soft">
                 <tr>
@@ -401,7 +401,7 @@ export default function ImportPage() {
       ) : null}
 
       {step === "done" ? (
-        <div className="border border-mint/40 bg-mint/5 p-8 anim-rise-delay-1">
+        <div className="rounded-2xl border border-mint/40 bg-mint/5 p-8 anim-rise-delay-1">
           <p className="text-2xl font-bold text-ink">Import committed</p>
           <p className="mt-2 text-ink-soft">
             {rows.length} rows inserted into your ledger

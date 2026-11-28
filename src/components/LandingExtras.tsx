@@ -15,7 +15,7 @@ export function HeroLedgerVisual() {
         }}
       />
 
-      <div className="overflow-hidden border border-line/80 bg-white/70 shadow-[0_30px_80px_rgba(20,36,30,0.12)] backdrop-blur-sm">
+      <div className="rounded-2xl overflow-hidden border border-line/80 bg-white/70 shadow-[0_30px_80px_rgba(20,36,30,0.12)] backdrop-blur-sm">
         <div className="flex items-center justify-between border-b border-line/70 bg-paper-deep/50 px-4 py-3">
           <span className="text-sm font-bold text-ink">July ledger</span>
           <span className="font-mono text-[10px] uppercase tracking-wider text-mint">live math</span>
@@ -55,7 +55,7 @@ export function HeroLedgerVisual() {
             </div>
           </div>
 
-          <div className="highlight-renewal border border-line/60 px-3 py-2">
+          <div className="highlight-renewal rounded-lg border border-line/60 px-3 py-2">
             <p className="text-xs font-medium text-ink">Cursor Pro renews in 2 days</p>
             <p className="font-mono text-[10px] text-ink-soft">₹649 · Aug 2</p>
           </div>
@@ -107,7 +107,7 @@ export function LandingFaq() {
   const [open, setOpen] = useState<number | null>(0);
 
   return (
-    <div className="divide-y divide-line border border-line bg-white/45">
+    <div className="rounded-2xl divide-y divide-line border border-line bg-white/45">
       {FAQS.map((item, i) => {
         const isOpen = open === i;
         return (

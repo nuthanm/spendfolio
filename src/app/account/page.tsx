@@ -148,7 +148,7 @@ export default function AccountPage() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <ViewLinkSection />
-        <section className="border border-line bg-white/50 p-5 anim-rise">
+        <section className="rounded-2xl border border-line bg-white/50 p-5 anim-rise">
           <h2 className="text-lg font-bold text-ink">Wealth modules</h2>
           <p className="mt-2 text-sm text-ink-soft">
             Enable Gold, Silver, or House tracking to get started.
@@ -186,7 +186,7 @@ export default function AccountPage() {
           </div>
         </section>
 
-        <section className="border border-line bg-white/50 p-5 anim-rise-delay-1">
+        <section className="rounded-2xl border border-line bg-white/50 p-5 anim-rise-delay-1">
           <h2 className="text-lg font-bold text-ink">Export data</h2>
           <p className="mt-2 text-sm text-ink-soft">
             Download detailed Excel workbooks for expenses, gold, silver, or house tracking.
@@ -240,7 +240,7 @@ export default function AccountPage() {
           </div>
         </section>
 
-        <section className="border border-line bg-white/50 p-5 anim-rise-delay-2">
+        <section className="rounded-2xl border border-line bg-white/50 p-5 anim-rise-delay-2">
           <h2 className="text-lg font-bold text-ink">Appearance</h2>
           <p className="mt-2 mb-4 text-sm text-ink-soft">
             Choose light or dark, or follow your device. Saved on this device.
@@ -248,12 +248,12 @@ export default function AccountPage() {
           <ThemePicker />
         </section>
 
-        <section className="border border-line bg-white/50 p-5 anim-rise-delay-2">
+        <section className="rounded-2xl border border-line bg-white/50 p-5 anim-rise-delay-2">
           <h2 className="text-lg font-bold text-ink">Two-factor authentication</h2>
           <p className="mt-2 text-sm text-ink-soft">
             Authenticator app required on every login when enabled.
           </p>
-          <div className="mt-4 flex items-center justify-between gap-4 border border-line px-4 py-3">
+          <div className="mt-4 flex items-center justify-between gap-4 rounded-xl border border-line px-4 py-3">
             <div>
               <p className="font-medium text-ink">Authenticator 2FA</p>
               <p className="font-mono text-xs text-ink-soft">
@@ -345,7 +345,7 @@ export default function AccountPage() {
           ) : null}
         </section>
 
-        <section className="border border-line bg-white/50 p-5 anim-rise-delay-3">
+        <section className="rounded-2xl border border-line bg-white/50 p-5 anim-rise-delay-3">
           <h2 className="text-lg font-bold text-ink">Change password</h2>
           <p className="mt-2 text-sm text-ink-soft">
             Password changes always ask for a fresh 2FA code when 2FA is on.
@@ -394,7 +394,7 @@ export default function AccountPage() {
           )}
         </section>
 
-        <section className="border border-coral/30 bg-coral/5 p-5 anim-rise-delay-4">
+        <section className="rounded-2xl border border-coral/30 bg-coral/5 p-5 anim-rise-delay-4">
           <h2 className="text-lg font-bold text-ink">Delete account</h2>
           <p className="mt-2 text-sm text-ink-soft">
             Permanently removes your ledger. Export first if you need a copy.
@@ -402,7 +402,7 @@ export default function AccountPage() {
           {!confirmDelete ? (
             <button
               type="button"
-              className="mt-4 border border-coral px-4 py-2 text-sm text-coral"
+              className="mt-4 min-h-10 rounded-xl border border-coral px-4 py-2 text-sm text-coral transition-colors hover:bg-coral/10"
               onClick={() => setConfirmDelete(true)}
             >
               Delete account
@@ -440,7 +440,7 @@ export default function AccountPage() {
       </div>
 
       {message ? (
-        <p className="mt-6 border border-line bg-white/60 px-4 py-3 font-mono text-sm text-ink">
+        <p className="rounded-xl mt-6 border border-line bg-white/60 px-4 py-3 font-mono text-sm text-ink">
           {message}
         </p>
       ) : null}

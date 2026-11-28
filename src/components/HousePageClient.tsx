@@ -187,8 +187,8 @@ export function HousePageClient({ initialData }: { initialData: HouseTrackerData
 
   return (
     <div className="space-y-8 anim-rise">
-      {error ? <div className="border border-coral/50 bg-red-100/70 px-3 py-2 text-sm text-red-700">{error}</div> : null}
-      {success ? <div className="border border-mint/40 bg-green-100/60 px-3 py-2 text-sm text-mint">{success}</div> : null}
+      {error ? <div role="alert" className="notice-error">{error}</div> : null}
+      {success ? <div role="status" className="notice-success">{success}</div> : null}
 
       <PropertySwitcher
         profiles={data.profiles}
@@ -199,21 +199,22 @@ export function HousePageClient({ initialData }: { initialData: HouseTrackerData
         onDelete={onDeleteProperty}
       />
 
-      <section className="sticky top-2 z-20 border border-line bg-white/75 p-2 backdrop-blur-sm">
-        <div className="flex gap-2 overflow-x-auto">
+      <nav aria-label="House sections" className="sticky top-2 z-20 rounded-2xl border border-line bg-surface p-1.5 shadow-[var(--shadow-soft)]">
+        <div className="flex gap-1 overflow-x-auto">
           {TABS.map((tab) => (
             <button
               key={tab.id}
               type="button"
               data-active={activeTab === tab.id}
-              className="px-4 py-2 text-sm font-medium text-ink-soft transition-colors hover:text-ink data-[active=true]:border-b-2 data-[active=true]:border-mint data-[active=true]:text-ink"
+              aria-current={activeTab === tab.id ? "page" : undefined}
+              className="min-h-10 shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-medium text-ink-soft transition-colors hover:bg-paper-deep/60 hover:text-ink data-[active=true]:bg-paper-deep data-[active=true]:text-ink"
               onClick={() => setActiveTab(tab.id)}
             >
               {tab.label}
             </button>
           ))}
         </div>
-      </section>
+      </nav>
 
       {activeTab === "dashboard" ? (
         <HouseDashboard

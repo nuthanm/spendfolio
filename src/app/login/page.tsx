@@ -14,10 +14,11 @@ export default function LoginPage() {
     <div className="relative min-h-screen formula-wash">
       <FormulaField />
       <div className="relative z-10 mx-auto flex min-h-screen max-w-md flex-col justify-center px-5 py-12">
-        <Link href="/" className="mb-10 text-xl font-bold text-ink">
+        <Link href="/" className="mb-8 font-display text-2xl font-extrabold tracking-tight text-ink">
           Spendfolio
         </Link>
 
+        <div className="rounded-3xl border border-line bg-white/80 p-6 shadow-[var(--shadow-soft)] backdrop-blur-sm sm:p-8">
         <h1 className="text-3xl font-bold tracking-tight text-ink anim-rise">
           {mode === "login" ? "Sign in" : "Create account"}
         </h1>
@@ -41,7 +42,7 @@ export default function LoginPage() {
           }}
         >
           <label className="block">
-            <span className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-ink-soft">
+            <span className="mb-1.5 block text-sm font-medium text-ink">
               Email
             </span>
             <input
@@ -53,7 +54,7 @@ export default function LoginPage() {
             />
           </label>
           <label className="block">
-            <span className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-ink-soft">
+            <span className="mb-1.5 block text-sm font-medium text-ink">
               Password
             </span>
             <input
@@ -65,11 +66,11 @@ export default function LoginPage() {
               autoComplete={mode === "login" ? "current-password" : "new-password"}
             />
           </label>
-          {error ? <p className="text-sm text-coral">{error}</p> : null}
+          {error ? <p role="alert" className="text-sm text-coral">{error}</p> : null}
           <button
             type="submit"
             disabled={pending}
-            className="btn-primary w-full py-3 text-sm font-medium disabled:opacity-60"
+            className="btn-primary min-h-12 w-full py-3 text-sm font-semibold disabled:opacity-60"
           >
             {pending
               ? "Please wait…"
@@ -81,7 +82,7 @@ export default function LoginPage() {
 
         <button
           type="button"
-          className="mt-6 text-left text-sm text-mint hover:underline"
+          className="mt-6 min-h-10 text-left text-sm font-medium text-mint hover:underline"
           onClick={() => {
             setMode(mode === "login" ? "register" : "login");
             setError(null);
@@ -91,6 +92,7 @@ export default function LoginPage() {
             ? "New here? Create an account"
             : "Already have an account? Sign in"}
         </button>
+        </div>
       </div>
     </div>
   );

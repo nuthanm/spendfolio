@@ -153,7 +153,7 @@ export default function LandingPage() {
               { t: "Export / delete", d: "Take your data or wipe the account" },
               { t: "Password change", d: "Always gated by fresh 2FA" },
             ].map((item) => (
-              <div key={item.t} className="border border-white/15 bg-white/5 p-4">
+              <div key={item.t} className="rounded-xl border border-white/15 bg-white/5 p-4">
                 <p className="font-semibold">{item.t}</p>
                 <p className="mt-1 text-sm text-on-ink/65">{item.d}</p>
               </div>
@@ -217,14 +217,14 @@ export default function LandingPage() {
 
 function FeatureVisual({ index, className = "" }: { index: number; className?: string }) {
   const panels = [
-    <div key="0" className="border border-line bg-white/55 p-6">
+    <div key="0" className="rounded-2xl border border-line bg-white/55 p-6">
       <p className="font-mono text-[10px] uppercase tracking-wider text-ink-soft">equation</p>
       <p className="mt-3 font-mono text-lg text-ink">₹98,600 − ₹44,160</p>
       <p className="mt-1 text-3xl font-bold text-mint">= ₹54,440</p>
       <p className="mt-4 inline-block status-safe px-3 py-1 text-xs font-semibold">Safe buffer</p>
       <p className="mt-3 text-sm text-ink-soft">Spending 44.8% of income this month.</p>
     </div>,
-    <div key="1" className="space-y-2 border border-line bg-white/55 p-5">
+    <div key="1" className="rounded-2xl space-y-2 border border-line bg-white/55 p-5">
       {[
         { t: "Cursor Pro", d: "2d left", hot: true },
         { t: "Electricity", d: "3d left", hot: true },
@@ -239,19 +239,19 @@ function FeatureVisual({ index, className = "" }: { index: number; className?: s
         </div>
       ))}
     </div>,
-    <div key="2" className="border border-line bg-white/55 p-5">
+    <div key="2" className="rounded-2xl border border-line bg-white/55 p-5">
       <p className="text-sm font-semibold text-ink">Expense fields</p>
       <div className="mt-4 space-y-2">
         {["Label · Lunch", "Amount · ₹280", "Remarks · free text", "+ Payment mode · dropdown"].map(
           (row) => (
-            <div key={row} className="border border-dashed border-line px-3 py-2 font-mono text-xs text-ink-soft">
+            <div key={row} className="rounded-lg border border-dashed border-line px-3 py-2 font-mono text-xs text-ink-soft">
               {row}
             </div>
           ),
         )}
       </div>
     </div>,
-    <div key="3" className="border border-line bg-white/55 p-5">
+    <div key="3" className="rounded-2xl border border-line bg-white/55 p-5">
       <p className="font-mono text-[10px] uppercase tracking-wider text-mint">preview</p>
       <div className="mt-3 space-y-2 text-sm">
         <div className="flex justify-between border-b border-line/50 py-2">

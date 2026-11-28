@@ -110,7 +110,7 @@ export function ViewLinkSection() {
   }
 
   return (
-    <section className="border border-line bg-white/50 p-5 anim-rise lg:col-span-2">
+    <section className="rounded-2xl border border-line bg-white/50 p-5 anim-rise lg:col-span-2">
       <h2 className="text-lg font-bold text-ink">Private view link</h2>
       <p className="mt-2 text-sm text-ink-soft">
         Share a read-only link to expenses, categories, and summaries. The viewer cannot add, edit,
@@ -141,7 +141,7 @@ export function ViewLinkSection() {
       )}
 
       {issued ? (
-        <div className="mt-4 border border-mint/40 bg-mint/5 p-4">
+        <div className="mt-4 rounded-xl border border-mint/40 bg-mint/5 p-4">
           <p className="text-sm font-medium text-ink">Save this password now. It cannot be shown again.</p>
           <p className="mt-3 break-all font-mono text-xs text-ink-soft">{fullUrl}</p>
           <p className="mt-2 font-mono text-sm text-ink">{issued.password}</p>
@@ -222,7 +222,7 @@ export function ViewLinkSection() {
           ) : (
             <button
               type="button"
-              className="border border-coral px-4 py-2 text-sm text-coral"
+              className="min-h-10 rounded-xl border border-coral px-4 py-2 text-sm text-coral transition-colors hover:bg-coral/10"
               disabled={pending}
               onClick={() => setConfirmRevoke(true)}
             >

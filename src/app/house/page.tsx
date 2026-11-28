@@ -20,7 +20,7 @@ export default async function HousePage({
 
   return (
     <AppShellWithModules
-      title="House Tracking"
+      title="House"
       subtitle="Pick a house, then see purchase costs, maintenance, taxes, bills, food, and transport in one dashboard."
       enabledModules={enabled}
     >

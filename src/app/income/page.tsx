@@ -11,7 +11,7 @@ import {
   upsertIncomeOverride,
   updateIncomeSource,
 } from "@/lib/actions/income";
-import { currentMonthKey, formatMonthLabel } from "@/lib/dates";
+import { currentMonthKey, formatMonthLabel, formatShortDate } from "@/lib/dates";
 import { formatINR } from "@/lib/finance";
 
 type Source = Awaited<ReturnType<typeof listIncomeSources>>[number];
@@ -240,16 +240,16 @@ export default function IncomePage() {
 
   return (
     <AppShell
-      title="Sources of income"
+      title="Income"
       subtitle="Recurring sources count every month. One-time income is tied to a specific month."
     >
-      <div className="mb-6 border border-line bg-white/50 p-5 anim-rise">
+      <div className="mb-6 rounded-2xl border border-line bg-white/70 p-5 anim-rise">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-wider text-ink-soft">
+            <p className="text-xs font-medium text-ink-soft">
               Month view
             </p>
-            <p className="mt-2 text-3xl font-bold text-mint number-tick">
+            <p className="mt-2 font-display text-3xl font-bold text-mint number-tick">
               {formatINR(selectedMonthTotal)}
             </p>
             <p className="mt-2 text-sm text-ink-soft">
@@ -257,7 +257,7 @@ export default function IncomePage() {
             </p>
           </div>
           <label className="block w-full min-w-0 sm:w-52">
-            <span className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-soft">
+            <span className="mb-1.5 block text-sm font-medium text-ink">
               Month
             </span>
             <select
@@ -273,15 +273,12 @@ export default function IncomePage() {
             </select>
           </label>
         </div>
-        <p className="mt-3 text-sm text-ink-soft">
-          Use the selected month to review past or future values, then save or remove the month-specific amount inline on each recurring source.
-        </p>
         {selectedMonthTotal === 0 ? (
-          <p className="mt-2 text-sm text-coral">
+          <p className="notice-warn mt-3">
             This month has no income recorded yet, so the total is 0 until you add or override a value.
           </p>
         ) : null}
-        {monthError ? <p className="mt-3 text-sm text-coral">{monthError}</p> : null}
+        {monthError ? <p role="alert" className="notice-error mt-3">{monthError}</p> : null}
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
@@ -289,15 +286,15 @@ export default function IncomePage() {
           <h2 className="mb-3 text-lg font-bold text-ink">Sources for {selectedMonthLabel}</h2>
           <ul className="space-y-2">
           {visibleSources.map((s) => (
-            <li key={s.id} className="border border-line bg-white/50 px-4 py-4">
+            <li key={s.id} className="rounded-xl border border-line bg-white/70 px-4 py-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-medium text-ink">{s.name}</p>
-                  <p className="mt-1 font-mono text-xs text-ink-soft">
+                  <p className="mt-1 text-xs text-ink-soft">
                     {s.recurring ? (
                       <>
                         Recurring · {s.cadence}
-                        {s.nextDate ? ` · next ${s.nextDate}` : ""}
+                        {s.nextDate ? ` · next ${formatShortDate(s.nextDate)}` : ""}
                       </>
                     ) : (
                       <>
@@ -307,27 +304,30 @@ export default function IncomePage() {
                     )}
                   </p>
                 </div>
-                <div className="flex shrink-0 items-center gap-3">
-                  <p className="font-mono text-lg font-semibold">
+                <div className="flex shrink-0 items-center gap-1">
+                  <p className="mr-2 font-mono text-lg font-semibold text-ink">
                     {formatINR(amountForMonth(s, selectedMonthKey, selectedMonthOverrides.get(s.id)?.amount))}
                   </p>
                   <button
                     type="button"
-                    className="text-xs text-mint"
+                    aria-label={`Edit ${s.name}`}
+                    className="min-h-9 rounded-lg px-2 text-xs font-medium text-mint hover:bg-mint/10"
                     onClick={() => startEdit(s)}
                   >
                     Edit
                   </button>
                   <button
                     type="button"
-                    className="text-xs text-coral"
-                    onClick={() =>
+                    aria-label={`Remove ${s.name}`}
+                    className="min-h-9 rounded-lg px-2 text-xs font-medium text-coral hover:bg-coral/10"
+                    onClick={() => {
+                      if (!window.confirm(`Remove ${s.name}? Its amounts for every month go too. This can't be undone.`)) return;
                       startTransition(async () => {
                         await deleteIncomeSource(s.id);
                         if (editingId === s.id) cancelEdit();
                         refresh();
-                      })
-                    }
+                      });
+                    }}
                   >
                     Remove
                   </button>
@@ -335,34 +335,33 @@ export default function IncomePage() {
               </div>
 
               {s.recurring ? (
-                <div className="mt-4 border-t border-line pt-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <p className="font-mono text-[11px] uppercase tracking-wider text-ink-soft">
-                        {selectedMonthLabel}
-                      </p>
-                      <p className="mt-1 text-sm text-ink-soft">
-                        {selectedMonthOverrides.get(s.id)
-                          ? "Saved override for this month."
-                          : monthKeyFromValue(s.createdAt) && selectedMonthKey < monthKeyFromValue(s.createdAt)!
-                            ? "This month is before the source started. Save an override to backfill it."
-                            : "Changes here only affect the selected month."}
-                      </p>
-                    </div>
-                      <p className="font-mono text-sm font-semibold text-ink">
-                      {formatINR(amountForMonth(s, selectedMonthKey, selectedMonthOverrides.get(s.id)?.amount))}
-                    </p>
-                  </div>
-
+                <details className="group mt-3 border-t border-line pt-3">
+                  <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between gap-3 text-sm text-ink-soft hover:text-ink [&::-webkit-details-marker]:hidden">
+                    <span className="flex items-center gap-2">
+                      <span aria-hidden className="inline-block transition-transform group-open:rotate-90">›</span>
+                      Change amount for {selectedMonthLabel}
+                    </span>
+                    {selectedMonthOverrides.get(s.id) ? (
+                      <span className="status-tight rounded-full px-2 py-0.5 text-xs font-semibold">Custom amount</span>
+                    ) : null}
+                  </summary>
+                  <p className="mt-2 text-sm text-ink-soft">
+                    {selectedMonthOverrides.get(s.id)
+                      ? "This month uses a custom amount. Other months are unchanged."
+                      : monthKeyFromValue(s.createdAt) && selectedMonthKey < monthKeyFromValue(s.createdAt)!
+                        ? "This month is before the source started. Save an amount to backfill it."
+                        : "Only this month changes. Other months keep the usual amount."}
+                  </p>
                   <div className="mt-3 flex flex-wrap items-end gap-3">
                     <label className="block w-full min-w-0 flex-1 sm:min-w-52">
-                      <span className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-soft">
-                        Month value (₹)
+                      <span className="mb-1.5 block text-sm font-medium text-ink">
+                        Amount for {selectedMonthLabel} (₹)
                       </span>
                       <input
                         className="field"
                         type="number"
                         step="any"
+                        inputMode="decimal"
                         value={getMonthValueForSource(s)}
                         onChange={(e) => {
                           const key = monthDraftKey(s.id);
@@ -374,23 +373,23 @@ export default function IncomePage() {
                     <button
                       type="button"
                       disabled={pending}
-                      className="btn-secondary px-4 py-3 text-sm font-medium disabled:opacity-60"
+                      className="btn-secondary min-h-11 px-4 py-2 text-sm font-medium disabled:opacity-60"
                       onClick={() => commitMonthValue(s)}
                     >
-                      Save month value
+                      Save
                     </button>
 
                     {selectedMonthOverrides.get(s.id) ? (
                       <button
                         type="button"
-                        className="text-xs text-coral"
+                        className="min-h-11 rounded-xl px-3 text-sm font-medium text-coral hover:bg-coral/10"
                         onClick={() => removeMonthValue(s)}
                       >
-                        Remove month value
+                        Use usual amount
                       </button>
                     ) : null}
                   </div>
-                </div>
+                </details>
               ) : null}
             </li>
           ))}
@@ -405,7 +404,7 @@ export default function IncomePage() {
         </div>
 
         <form
-          className="border border-line bg-white/50 p-5 anim-rise-delay-3"
+          className="rounded-2xl border border-line bg-white/70 p-5 anim-rise-delay-3 lg:sticky lg:top-6 lg:self-start"
           onSubmit={onSubmit}
         >
           <div className="flex items-center justify-between gap-3">
@@ -415,7 +414,7 @@ export default function IncomePage() {
             {editingId ? (
               <button
                 type="button"
-                className="text-xs text-ink-soft hover:text-ink"
+                className="btn-secondary min-h-9 px-3 py-1 text-xs"
                 onClick={cancelEdit}
               >
                 Cancel
@@ -425,7 +424,7 @@ export default function IncomePage() {
 
           <div className="mt-4 space-y-3">
             <label className="block">
-              <span className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-soft">
+              <span className="mb-1.5 block text-sm font-medium text-ink">
                 Name
               </span>
               <input
@@ -438,7 +437,7 @@ export default function IncomePage() {
             </label>
 
             <label className="block">
-              <span className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-soft">
+              <span className="mb-1.5 block text-sm font-medium text-ink">
                 Amount (₹)
               </span>
               <input
@@ -452,7 +451,7 @@ export default function IncomePage() {
             </label>
 
             <fieldset>
-              <legend className="mb-2 font-mono text-[11px] uppercase tracking-wider text-ink-soft">
+              <legend className="mb-2 text-sm font-medium text-ink">
                 Type
               </legend>
               <div className="flex flex-wrap gap-2">
@@ -484,7 +483,7 @@ export default function IncomePage() {
             {form.recurring ? (
               <>
                 <label className="block">
-                  <span className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-soft">
+                  <span className="mb-1.5 block text-sm font-medium text-ink">
                     Cadence
                   </span>
                   <select
@@ -498,7 +497,7 @@ export default function IncomePage() {
                   </select>
                 </label>
                 <label className="block">
-                  <span className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-soft">
+                  <span className="mb-1.5 block text-sm font-medium text-ink">
                     Next date
                   </span>
                   <input
@@ -511,7 +510,7 @@ export default function IncomePage() {
               </>
             ) : (
               <label className="block">
-                <span className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-soft">
+                <span className="mb-1.5 block text-sm font-medium text-ink">
                   Month
                 </span>
                 <select
@@ -529,7 +528,7 @@ export default function IncomePage() {
               </label>
             )}
 
-            {error ? <p className="text-sm text-coral">{error}</p> : null}
+            {error ? <p role="alert" className="text-sm text-coral">{error}</p> : null}
             <button
               type="submit"
               disabled={pending}

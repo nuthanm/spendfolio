@@ -45,3 +45,16 @@ export function formatMonthShortLabel(monthKey: string) {
   const [y, m] = monthKey.split("-").map(Number);
   return new Date(y, m - 1, 1).toLocaleString("en-IN", { month: "short" });
 }
+
+/** "29 Nov" for this year, "29 Nov 2025" otherwise. Falls back to the raw value. */
+export function formatShortDate(value: string | null | undefined, today = new Date()) {
+  if (!value) return "";
+  const date = new Date(`${value.slice(0, 10)}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return value;
+  const sameYear = date.getFullYear() === today.getFullYear();
+  return date.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    ...(sameYear ? {} : { year: "numeric" }),
+  });
+}

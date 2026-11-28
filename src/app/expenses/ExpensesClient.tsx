@@ -14,7 +14,7 @@ import {
   updateExpense,
 } from "@/lib/actions/expenses";
 import { DEFAULT_EXPENSE_LABELS, formatINR } from "@/lib/finance";
-import { currentMonthKey, formatMonthLabel } from "@/lib/dates";
+import { currentMonthKey, formatMonthLabel, formatShortDate } from "@/lib/dates";
 
 type Expense = Awaited<ReturnType<typeof listExpenses>>[number];
 type FieldDef = Awaited<ReturnType<typeof listFieldDefs>>[number];
@@ -223,13 +223,13 @@ export default function ExpensesClient({
   const body = (
     <>
       {readOnly ? <h2 className="mb-4 text-xl font-bold text-ink">Expenses</h2> : null}
-      <div className="mb-6 border border-line bg-white/50 p-5 anim-rise">
+      <div className="mb-6 rounded-2xl border border-line bg-white/70 p-5 anim-rise">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-wider text-ink-soft">
+            <p className="text-xs font-medium text-ink-soft">
               Month view
             </p>
-            <p className="mt-2 text-3xl font-bold text-coral number-tick">
+            <p className="mt-2 font-display text-3xl font-bold text-ink number-tick">
               {monthReady ? formatINR(monthTotal) : "…"}
             </p>
             <p className="mt-2 text-sm text-ink-soft">
@@ -239,7 +239,7 @@ export default function ExpensesClient({
             </p>
           </div>
           <label className="block w-full min-w-0 sm:w-52">
-            <span className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-soft">
+            <span className="mb-1.5 block text-sm font-medium text-ink">
               Month
             </span>
             <select
@@ -259,18 +259,18 @@ export default function ExpensesClient({
 
       <div className={readOnly ? "" : "grid gap-8 lg:grid-cols-[1fr_1fr]"}>
         {readOnly ? null : (
-        <div className="anim-rise">
-          <form className="border border-line bg-white/50 p-5" onSubmit={onSubmit}>
+        <div className="order-last anim-rise lg:order-none lg:sticky lg:top-6 lg:self-start">
+          <form id="expense-form" className="scroll-mt-20 rounded-2xl border border-line bg-white/70 p-5" onSubmit={onSubmit}>
             <div className="mb-4 flex items-center justify-between gap-3">
               <h2 className="text-lg font-bold text-ink">
-                {editingId ? "Edit expense" : "Expense entry"}
+                {editingId ? "Edit expense" : "New expense"}
               </h2>
               <div className="flex items-center gap-3">
-                {savedFlash ? <span className="font-mono text-xs text-mint">saved ✓</span> : null}
+                <span role="status" className="text-xs font-medium text-mint">{savedFlash ? "Saved ✓" : ""}</span>
                 {editingId ? (
                   <button
                     type="button"
-                    className="text-xs text-ink-soft hover:text-ink"
+                    className="btn-secondary min-h-9 px-3 py-1 text-xs"
                     onClick={cancelEdit}
                   >
                     Cancel
@@ -281,7 +281,7 @@ export default function ExpensesClient({
 
             <div className="space-y-4">
               <label className="block">
-                <span className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-ink-soft">
+                <span className="mb-1.5 block text-sm font-medium text-ink">
                   Date
                 </span>
                 <input
@@ -293,7 +293,7 @@ export default function ExpensesClient({
                 />
               </label>
               <label className="block">
-                <span className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-ink-soft">
+                <span className="mb-1.5 block text-sm font-medium text-ink">
                   Label
                 </span>
                 <select
@@ -314,7 +314,7 @@ export default function ExpensesClient({
               </label>
               {form.label === "Other" ? (
                 <label className="block">
-                  <span className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-ink-soft">
+                  <span className="mb-1.5 block text-sm font-medium text-ink">
                     Category name
                   </span>
                   <input
@@ -330,7 +330,7 @@ export default function ExpensesClient({
                 </label>
               ) : null}
               <label className="block">
-                <span className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-ink-soft">
+                <span className="mb-1.5 block text-sm font-medium text-ink">
                   Amount (₹)
                 </span>
                 <input
@@ -343,7 +343,7 @@ export default function ExpensesClient({
                 />
               </label>
               <label className="block">
-                <span className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-ink-soft">
+                <span className="mb-1.5 block text-sm font-medium text-ink">
                   Remarks / reminder
                 </span>
                 <textarea
@@ -354,7 +354,7 @@ export default function ExpensesClient({
                 />
               </label>
 
-              <label className="flex items-center gap-3 border border-line px-3 py-3">
+              <label className="flex items-center gap-3 rounded-xl border border-line px-3 py-3">
                 <input
                   type="checkbox"
                   checked={form.recurring}
@@ -372,7 +372,7 @@ export default function ExpensesClient({
 
               {form.recurring ? (
                 <label className="block">
-                  <span className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-ink-soft">
+                  <span className="mb-1.5 block text-sm font-medium text-ink">
                     Next date
                   </span>
                   <input
@@ -385,7 +385,7 @@ export default function ExpensesClient({
                 </label>
               ) : (
                 <label className="block">
-                  <span className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-ink-soft">
+                  <span className="mb-1.5 block text-sm font-medium text-ink">
                     Renewal date (optional)
                   </span>
                   <input
@@ -401,7 +401,7 @@ export default function ExpensesClient({
                 const options = JSON.parse(field.options || "[]") as string[];
                 return (
                   <label key={field.id} className="block">
-                    <span className="mb-1.5 flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider text-ink-soft">
+                    <span className="mb-1.5 flex items-center justify-between gap-2 text-sm font-medium text-ink">
                       {field.label}
                       <button
                         type="button"
@@ -469,7 +469,7 @@ export default function ExpensesClient({
               })}
             </div>
 
-            {error ? <p className="mt-3 text-sm text-coral">{error}</p> : null}
+            {error ? <p role="alert" className="mt-3 text-sm text-coral">{error}</p> : null}
             <button
               type="submit"
               disabled={pending}
@@ -480,7 +480,7 @@ export default function ExpensesClient({
           </form>
 
           <form
-            className="mt-4 border border-dashed border-mint/50 bg-mint/5 p-4"
+            className="mt-4 rounded-xl border border-dashed border-mint/50 bg-mint/5 p-4"
             onSubmit={(e) => {
               e.preventDefault();
               const formEl = e.currentTarget;
@@ -492,7 +492,8 @@ export default function ExpensesClient({
               });
             }}
           >
-            <h3 className="text-sm font-semibold text-ink">Dynamically add a field</h3>
+            <h3 className="text-sm font-semibold text-ink">Add a custom field</h3>
+            <p className="mt-1 text-xs text-ink-soft">It appears on every new expense form.</p>
             <div className="mt-3 flex flex-col gap-2 sm:flex-row">
               <input className="field" name="label" placeholder="Field label" required />
               <select className="field sm:w-40" name="type" defaultValue="text">
@@ -519,9 +520,10 @@ export default function ExpensesClient({
         <div className="anim-rise-delay-1">
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
             <h2 className="text-lg font-bold text-ink">{selectedMonthLabel} entries</h2>
-            <label className="relative block w-full max-w-xs">
+            <label className="relative block w-full sm:max-w-xs">
               <span className="sr-only">Search entries</span>
               <input
+                type="search"
                 className="field py-2 text-sm"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -529,12 +531,12 @@ export default function ExpensesClient({
               />
             </label>
           </div>
-          <ul className="max-h-[640px] space-y-2 overflow-y-auto pr-1">
+          <ul className="space-y-2 lg:max-h-[calc(100dvh-14rem)] lg:overflow-y-auto lg:pr-1">
             {monthReady
               ? filteredRows.map((e) => (
               <li
                 key={e.id}
-                className={`border border-line bg-white/50 px-4 py-3 ${
+                className={`rounded-xl border border-line bg-white/70 px-4 py-3 ${
                   e.recurring
                     ? "highlight-recurring"
                     : e.renewalDate
@@ -552,40 +554,46 @@ export default function ExpensesClient({
                       ) : (
                         e.label
                       )}{" "}
-                      <span className="font-mono text-xs font-normal text-ink-soft">{e.date}</span>
+                      <span className="text-xs font-normal text-ink-soft">{formatShortDate(e.date)}</span>
                     </p>
                     {e.remarks ? <p className="mt-1 text-sm text-ink-soft">{e.remarks}</p> : null}
                     {e.recurring && e.renewalDate ? (
-                      <p className="mt-1 font-mono text-[11px] text-warn">
-                        recurring · next {e.renewalDate}
+                      <p className="mt-1 text-xs font-medium text-warn">
+                        Recurring · next {formatShortDate(e.renewalDate)}
                       </p>
                     ) : e.renewalDate ? (
-                      <p className="mt-1 font-mono text-[11px] text-coral">
-                        renewal · {e.renewalDate}
+                      <p className="mt-1 text-xs font-medium text-coral">
+                        Renewal · {formatShortDate(e.renewalDate)}
                       </p>
                     ) : null}
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="font-mono text-sm font-semibold">{formatINR(e.amount)}</p>
+                    <p className="font-mono text-sm font-semibold text-ink">{formatINR(e.amount)}</p>
                     {readOnly ? null : (
-                    <div className="mt-1 flex justify-end gap-2">
+                    <div className="mt-1 -mr-2 flex justify-end">
                       <button
                         type="button"
-                        className="text-xs text-mint"
-                        onClick={() => startEdit(e)}
+                        aria-label={`Edit ${e.label}, ${formatINR(e.amount)}`}
+                        className="min-h-9 rounded-lg px-2 text-xs font-medium text-mint hover:bg-mint/10"
+                        onClick={() => {
+                          startEdit(e);
+                          document.getElementById("expense-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                        }}
                       >
                         Edit
                       </button>
                       <button
                         type="button"
-                        className="text-xs text-coral"
-                        onClick={() =>
+                        aria-label={`Delete ${e.label}, ${formatINR(e.amount)}`}
+                        className="min-h-9 rounded-lg px-2 text-xs font-medium text-coral hover:bg-coral/10"
+                        onClick={() => {
+                          if (!window.confirm(`Delete ${e.label} (${formatINR(e.amount)}) from ${formatShortDate(e.date)}? This can't be undone.`)) return;
                           startTransition(async () => {
                             await deleteExpense(e.id);
                             if (editingId === e.id) cancelEdit();
                             refresh();
-                          })
-                        }
+                          });
+                        }}
                       >
                         Delete
                       </button>
@@ -612,8 +620,8 @@ export default function ExpensesClient({
   if (readOnly) return body;
   return (
     <AppShell
-      title="Add expense"
-      subtitle="Edit any entry. Mark recurring with a next date — those highlight in orange and appear on the dashboard."
+      title="Expenses"
+      subtitle="Add, find and edit what you spent. Recurring entries show up under Coming up on Home."
     >
       {body}
     </AppShell>

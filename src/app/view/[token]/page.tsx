@@ -22,7 +22,7 @@ function one(value: string | string[] | undefined) {
 function InactiveView() {
   return (
     <ViewShell>
-      <div className="mx-auto max-w-md border border-line bg-white/50 p-5">
+      <div className="rounded-2xl mx-auto max-w-md border border-line bg-white/50 p-5">
         <h1 className="text-2xl font-bold text-ink">Private view</h1>
         <p className="mt-2 text-sm text-ink-soft">
           This view link is inactive. Ask the owner for a new link.
@@ -83,7 +83,7 @@ export default async function ViewPage({
             {categories.map((category) => (
               <li
                 key={category.label}
-                className="flex items-start justify-between gap-3 border border-line bg-white/50 px-4 py-3"
+                className="rounded-xl flex items-start justify-between gap-3 border border-line bg-white/50 px-4 py-3"
               >
                 <div>
                   <p className="font-medium text-ink">{category.label}</p>

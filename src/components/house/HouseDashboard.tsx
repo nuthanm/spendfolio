@@ -120,7 +120,7 @@ export function HouseDashboard({
 
   return (
     <div className="space-y-6">
-      <section className="border border-line bg-white/50 p-5">
+      <section className="rounded-2xl border border-line bg-white/50 p-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 className="text-lg font-bold text-ink">{data.profile.name}</h2>
@@ -136,23 +136,23 @@ export function HouseDashboard({
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="border border-line bg-white/50 p-4">
-          <p className="font-mono text-[11px] uppercase tracking-wider text-ink-soft">One-time spent</p>
+        <div className="rounded-xl border border-line bg-white/50 p-4">
+          <p className="text-xs font-medium text-ink-soft">One-time spent</p>
           <p className="mt-2 text-2xl font-bold text-ink">{formatINR(sum(onetime))}</p>
           <p className="mt-1 text-xs text-ink-soft">Purchase through pre-occupancy</p>
         </div>
-        <div className="border border-line bg-white/50 p-4">
-          <p className="font-mono text-[11px] uppercase tracking-wider text-ink-soft">Running this month</p>
+        <div className="rounded-xl border border-line bg-white/50 p-4">
+          <p className="text-xs font-medium text-ink-soft">Running this month</p>
           <p className="mt-2 text-2xl font-bold text-ink">{formatINR(running)}</p>
           <p className="mt-1 text-xs text-ink-soft">Maintenance, bills, food, transport</p>
         </div>
-        <div className="border border-line bg-white/50 p-4">
-          <p className="font-mono text-[11px] uppercase tracking-wider text-ink-soft">Taxes in {year}</p>
+        <div className="rounded-xl border border-line bg-white/50 p-4">
+          <p className="text-xs font-medium text-ink-soft">Taxes in {year}</p>
           <p className="mt-2 text-2xl font-bold text-ink">{formatINR(sum(yearTaxes))}</p>
           <p className="mt-1 text-xs text-ink-soft">Property tax{data.profile.details.waterTaxApplicable ? " and water tax" : ""}</p>
         </div>
-        <div className="border border-line bg-white/50 p-4">
-          <p className="font-mono text-[11px] uppercase tracking-wider text-ink-soft">{area.basis}</p>
+        <div className="rounded-xl border border-line bg-white/50 p-4">
+          <p className="text-xs font-medium text-ink-soft">{area.basis}</p>
           <p className="mt-2 text-2xl font-bold text-ink">{formatSqft(area.sqft)}</p>
           <p className="mt-1 text-xs text-ink-soft">
             {data.profile.purchaseDate ? `Purchased ${formatEntryDate(data.profile.purchaseDate)}` : "Purchase date not set"}
@@ -161,7 +161,7 @@ export function HouseDashboard({
       </section>
 
       <div className="grid gap-4 xl:grid-cols-2">
-        <section className="border border-line bg-white/50 p-5">
+        <section className="rounded-2xl border border-line bg-white/50 p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="text-lg font-bold text-ink">One-time purchase</h2>
@@ -199,7 +199,7 @@ export function HouseDashboard({
             })}
             {otherPurchaseTotal > 0 ? <MoneyLine label="Other purchase costs" amount={otherPurchaseTotal} /> : null}
           </ul>
-          <div className="mt-4 border border-line/70 bg-white/40 p-3">
+          <div className="rounded-xl mt-4 border border-line/70 bg-white/40 p-3">
             <p className="text-sm font-medium text-ink">Modifications</p>
             {modificationMap.size === 0 ? (
               <p className="mt-1 text-sm text-ink-soft">No modification recorded. Add one and choose the work from the list.</p>
@@ -216,7 +216,7 @@ export function HouseDashboard({
           ) : null}
         </section>
 
-        <section className="border border-line bg-white/50 p-5">
+        <section className="rounded-2xl border border-line bg-white/50 p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="text-lg font-bold text-ink">Monthly maintenance</h2>
@@ -226,7 +226,7 @@ export function HouseDashboard({
             </div>
             {open("maintenance")}
           </div>
-          <p className="mt-4 font-mono text-[11px] uppercase tracking-wider text-ink-soft">{formatMonthLabel(monthKey)}</p>
+          <p className="mt-4 text-xs font-medium text-ink-soft">{formatMonthLabel(monthKey)}</p>
           <p className="text-2xl font-bold text-ink">{formatINR(sum(monthMaintenance))}</p>
           {maintenanceMonths.length > 0 ? (
             <ul className="mt-4 divide-y divide-line/70">
@@ -239,7 +239,7 @@ export function HouseDashboard({
           )}
         </section>
 
-        <section className="border border-line bg-white/50 p-5">
+        <section className="rounded-2xl border border-line bg-white/50 p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="text-lg font-bold text-ink">Yearly taxes</h2>
@@ -257,7 +257,7 @@ export function HouseDashboard({
           </ul>
         </section>
 
-        <section className="border border-line bg-white/50 p-5">
+        <section className="rounded-2xl border border-line bg-white/50 p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="text-lg font-bold text-ink">Other monthly bills</h2>
@@ -277,7 +277,7 @@ export function HouseDashboard({
           </ul>
         </section>
 
-        <section className="border border-line bg-white/50 p-5">
+        <section className="rounded-2xl border border-line bg-white/50 p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="text-lg font-bold text-ink">Regular food</h2>
@@ -292,7 +292,7 @@ export function HouseDashboard({
           </ul>
         </section>
 
-        <section className="border border-line bg-white/50 p-5">
+        <section className="rounded-2xl border border-line bg-white/50 p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="text-lg font-bold text-ink">Kitchen staples</h2>
@@ -330,7 +330,7 @@ export function HouseDashboard({
           </div>
         </section>
 
-        <section className="border border-line bg-white/50 p-5 xl:col-span-2">
+        <section className="rounded-2xl border border-line bg-white/50 p-5 xl:col-span-2">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="text-lg font-bold text-ink">Transport</h2>
@@ -359,7 +359,7 @@ export function HouseDashboard({
       </div>
 
       {data.profile.details.loan.sanctionedAmount ? (
-        <section className="border border-line bg-white/50 p-5">
+        <section className="rounded-2xl border border-line bg-white/50 p-5">
           <h2 className="text-lg font-bold text-ink">Loan</h2>
           <p className="mt-2 text-sm text-ink-soft">
             Sanctioned {formatINR(data.profile.details.loan.sanctionedAmount)}

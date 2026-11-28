@@ -151,7 +151,7 @@ export function LivingExpensesTab({
 
   return (
     <div className="space-y-6">
-      <section className="border border-line bg-white/50 p-5">
+      <section className="rounded-2xl border border-line bg-white/50 p-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold text-ink">Living expenses</h2>
@@ -203,8 +203,8 @@ export function LivingExpensesTab({
       </section>
 
       <section className="grid gap-3 md:grid-cols-3">
-        <div className="border border-line bg-white/50 p-4">
-          <p className="font-mono text-[11px] uppercase tracking-wider text-ink-soft">Budget allocated</p>
+        <div className="rounded-xl border border-line bg-white/50 p-4">
+          <p className="text-xs font-medium text-ink-soft">Budget allocated</p>
           <p className="mt-2 text-2xl font-bold text-ink">{formatINR(budgetValue || 0)}</p>
           <form
             className="mt-3 flex gap-2"
@@ -219,13 +219,13 @@ export function LivingExpensesTab({
             </button>
           </form>
         </div>
-        <div className="border border-line bg-white/50 p-4">
-          <p className="font-mono text-[11px] uppercase tracking-wider text-ink-soft">Current spend</p>
+        <div className="rounded-xl border border-line bg-white/50 p-4">
+          <p className="text-xs font-medium text-ink-soft">Current spend</p>
           <p className="mt-2 text-2xl font-bold text-ink">{formatINR(spent)}</p>
           <p className="mt-1 text-xs text-ink-soft">{formatMonthLabel(monthKey)}</p>
         </div>
-        <div className="border border-line bg-white/50 p-4">
-          <p className="font-mono text-[11px] uppercase tracking-wider text-ink-soft">Variance</p>
+        <div className="rounded-xl border border-line bg-white/50 p-4">
+          <p className="text-xs font-medium text-ink-soft">Variance</p>
           <p className={`mt-2 text-2xl font-bold ${tone.className}`}>{tone.label}</p>
           <p className="mt-1 text-xs text-ink-soft">
             {tone.extra === null
@@ -239,7 +239,7 @@ export function LivingExpensesTab({
         </div>
       </section>
 
-      <section className="border border-line bg-white/50 p-5">
+      <section className="rounded-2xl border border-line bg-white/50 p-5">
         <h2 className="text-lg font-bold text-ink">Month entry</h2>
         <p className="mt-1 text-sm text-ink-soft">Fill the amounts you spent this month. Empty categories are skipped.</p>
         <form
@@ -264,7 +264,7 @@ export function LivingExpensesTab({
         >
           <div className="grid gap-3 md:grid-cols-2">
             {rows.map((row, index) => (
-              <div key={`${row.category}-${row.id || index}`} className="border border-line/70 bg-white/40 p-3">
+              <div key={`${row.category}-${row.id || index}`} className="rounded-xl border border-line/70 bg-white/40 p-3">
                 {row.category === "Other" ? (
                   <label className="block">
                     <span className="mb-1 block text-xs text-ink-soft">Other item</span>
@@ -299,7 +299,7 @@ export function LivingExpensesTab({
         </form>
       </section>
 
-      <section className="border border-line bg-white/50 p-5">
+      <section className="rounded-2xl border border-line bg-white/50 p-5">
         <h2 className="text-lg font-bold text-ink">Month-wise expenses</h2>
         {data.totals.livingByMonth.length === 0 ? (
           <p className="mt-3 text-sm text-ink-soft">No living expenses yet.</p>
@@ -322,7 +322,7 @@ export function LivingExpensesTab({
         )}
       </section>
 
-      <section className="border border-line bg-white/50 p-5">
+      <section className="rounded-2xl border border-line bg-white/50 p-5">
         <label className="flex items-center gap-2 text-sm text-ink">
           <input
             type="checkbox"

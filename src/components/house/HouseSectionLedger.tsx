@@ -257,7 +257,7 @@ export function HouseSectionLedger({
 
   return (
     <div className="space-y-6">
-      <section className="border border-line bg-white/50 p-5">
+      <section className="rounded-2xl border border-line bg-white/50 p-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold text-ink">{section.label}</h2>
@@ -286,7 +286,7 @@ export function HouseSectionLedger({
       </section>
 
       {sectionId === "onetime" ? (
-        <section className="border border-line bg-white/50 p-5">
+        <section className="rounded-2xl border border-line bg-white/50 p-5">
           <h3 className="text-base font-bold text-ink">Sqft and purchase date</h3>
           <p className="mt-1 text-sm text-ink-soft">
             This is the area you bought and the date you bought it.
@@ -330,7 +330,7 @@ export function HouseSectionLedger({
       ) : null}
 
       {sectionId === "yearly" ? (
-        <label className="flex items-center gap-2 border border-line bg-white/50 px-4 py-3 text-sm text-ink">
+        <label className="rounded-xl flex items-center gap-2 border border-line bg-white/50 px-4 py-3 text-sm text-ink">
           <input
             type="checkbox"
             className="accent-[var(--mint)]"
@@ -343,7 +343,7 @@ export function HouseSectionLedger({
       ) : null}
 
       {sectionId === "utility" ? (
-        <label className="flex items-center gap-2 border border-line bg-white/50 px-4 py-3 text-sm text-ink">
+        <label className="rounded-xl flex items-center gap-2 border border-line bg-white/50 px-4 py-3 text-sm text-ink">
           <input
             type="checkbox"
             className="accent-[var(--mint)]"
@@ -355,7 +355,7 @@ export function HouseSectionLedger({
         </label>
       ) : null}
 
-      <section className="border border-line bg-white/50 p-5">
+      <section className="rounded-2xl border border-line bg-white/50 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-base font-bold text-ink">{editingId ? "Edit entry" : "New entry"}</h3>
           {editingId ? (
@@ -524,7 +524,7 @@ export function HouseSectionLedger({
         </form>
       </section>
 
-      <section className="border border-line bg-white/50 p-5">
+      <section className="rounded-2xl border border-line bg-white/50 p-5">
         <h3 className="text-base font-bold text-ink">Entries</h3>
         {visibleRows.length === 0 ? (
           <p className="mt-3 text-sm text-ink-soft">Nothing here yet. Add the first one above.</p>

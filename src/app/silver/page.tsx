@@ -15,8 +15,8 @@ export default async function SilverPage() {
 
   return (
     <AppShellWithModules 
-      title="Silver Accumulation" 
-      subtitle="Track, buy, sell, and set goals for your silver holdings"
+      title="Silver"
+      subtitle="Track what you hold, buy and sell, and set a goal."
       enabledModules={enabled}
     >
       <div className="max-w-4xl mx-auto">

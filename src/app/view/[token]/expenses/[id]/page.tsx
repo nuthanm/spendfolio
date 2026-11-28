@@ -36,7 +36,7 @@ export default async function ViewExpensePage({
   if (!active) {
     return (
       <ViewShell>
-        <div className="mx-auto max-w-md border border-line bg-white/50 p-5">
+        <div className="rounded-2xl mx-auto max-w-md border border-line bg-white/50 p-5">
           <h1 className="text-2xl font-bold text-ink">Private view</h1>
           <p className="mt-2 text-sm text-ink-soft">
             This view link is inactive. Ask the owner for a new link.
@@ -61,7 +61,7 @@ export default async function ViewExpensePage({
 
   return (
     <ViewShell ownerName={access.ownerName} token={normalized} showLeave>
-      <article className="mx-auto max-w-2xl border border-line bg-white/50 p-5">
+      <article className="rounded-2xl mx-auto max-w-2xl border border-line bg-white/50 p-5">
         <Link href={`/view/${normalized}#expenses`} className="font-mono text-xs text-mint">
           Back to expenses
         </Link>

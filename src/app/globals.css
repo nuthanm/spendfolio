@@ -20,6 +20,15 @@
   --shadow-soft: 0 18px 50px rgba(20, 36, 30, 0.08);
   --wash-a: rgba(36, 176, 137, 0.14);
   --wash-b: rgba(184, 137, 45, 0.1);
+  --chart-1: #1e4b8a;
+  --chart-2: #4f86c6;
+  --chart-3: #9ec3e6;
+  --chart-4: #c8641f;
+  --chart-5: #7c6bb5;
+  --chart-6: #c2456b;
+  --chart-7: #1a8f6e;
+  --chart-8: #a8861c;
+  --chart-9: #5a6f66;
   --background: var(--paper);
   --foreground: var(--ink);
   color-scheme: light;
@@ -46,6 +55,15 @@
     --shadow-soft: 0 18px 50px rgba(0, 0, 0, 0.35);
     --wash-a: rgba(63, 180, 140, 0.1);
     --wash-b: rgba(224, 184, 96, 0.06);
+    --chart-1: #6f9fe0;
+    --chart-2: #9cc2f0;
+    --chart-3: #3f6a99;
+    --chart-4: #f09a5c;
+    --chart-5: #ab9de0;
+    --chart-6: #ec86a5;
+    --chart-7: #5fd3ab;
+    --chart-8: #e0c060;
+    --chart-9: #8fa59b;
     color-scheme: dark;
   }
 }
@@ -69,6 +87,15 @@
   --shadow-soft: 0 18px 50px rgba(0, 0, 0, 0.35);
   --wash-a: rgba(63, 180, 140, 0.1);
   --wash-b: rgba(224, 184, 96, 0.06);
+  --chart-1: #6f9fe0;
+  --chart-2: #9cc2f0;
+  --chart-3: #3f6a99;
+  --chart-4: #f09a5c;
+  --chart-5: #ab9de0;
+  --chart-6: #ec86a5;
+  --chart-7: #5fd3ab;
+  --chart-8: #e0c060;
+  --chart-9: #8fa59b;
   color-scheme: dark;
 }
 
@@ -259,55 +286,133 @@ h3 {
   background: color-mix(in oklab, var(--warn) 16%, transparent);
 }
 
-.tile-spend {
-  background: color-mix(in oklab, var(--card) 80%, transparent);
-  border: 1px solid color-mix(in oklab, var(--line) 70%, transparent);
-  transition: transform 0.25s ease, border-color 0.25s ease;
-}
+@layer components {
+  .tile-spend {
+    border-radius: 1rem;
+    background: color-mix(in oklab, var(--card) 80%, transparent);
+    border: 1px solid color-mix(in oklab, var(--line) 70%, transparent);
+    transition: transform 0.25s ease, border-color 0.25s ease;
+  }
 
-.tile-spend:hover {
-  transform: translateY(-2px);
-  border-color: var(--mint);
-}
+  .tile-spend:hover {
+    transform: translateY(-2px);
+    border-color: var(--mint);
+  }
 
-.btn-primary {
-  background: var(--ink);
-  color: var(--on-ink);
-  transition: background 0.2s ease, transform 0.2s ease;
-}
+  .btn-primary {
+    border-radius: 0.75rem;
+    display: inline-flex;
+    min-height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: var(--ink);
+    color: var(--on-ink);
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
 
-.btn-primary:hover {
-  background: color-mix(in oklab, var(--ink) 86%, var(--mint-bright));
-  transform: translateY(-1px);
-}
+  .btn-primary:hover {
+    background: color-mix(in oklab, var(--ink) 86%, var(--mint-bright));
+    transform: translateY(-1px);
+  }
 
-.btn-secondary {
-  background: transparent;
-  color: var(--ink);
-  border: 1px solid var(--line);
-  transition: border-color 0.2s ease, background 0.2s ease;
-}
+  .btn-secondary {
+    border-radius: 0.75rem;
+    display: inline-flex;
+    min-height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
 
-.btn-secondary:hover {
-  border-color: var(--mint);
-  background: color-mix(in oklab, var(--mint-bright) 8%, transparent);
-}
+  .btn-secondary:hover {
+    border-color: var(--mint);
+    background: color-mix(in oklab, var(--mint-bright) 8%, transparent);
+  }
 
-.field {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  border: 1px solid var(--line);
-  background: color-mix(in oklab, var(--card) 70%, transparent);
-  padding: 0.75rem 0.9rem;
-  color: var(--ink);
-  outline: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
+  .field {
+    width: 100%;
+    min-height: 2.75rem;
+    border-radius: 0.75rem;
+    max-width: 100%;
+    min-width: 0;
+    border: 1px solid var(--line);
+    background: color-mix(in oklab, var(--card) 70%, transparent);
+    padding: 0.75rem 0.9rem;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
 
-.field:focus {
-  border-color: var(--mint);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--mint-bright) 22%, transparent);
+  .field:focus {
+    border-color: var(--mint);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--mint-bright) 22%, transparent);
+  }
+
+  .btn-primary:disabled,
+  .btn-secondary:disabled,
+  .btn-danger:disabled {
+    transform: none;
+    cursor: not-allowed;
+  }
+
+  .btn-danger {
+    border-radius: 0.75rem;
+    display: inline-flex;
+    min-height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: var(--coral);
+    color: var(--on-ink);
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+
+  .btn-danger:hover {
+    background: color-mix(in oklab, var(--coral) 86%, var(--ink));
+    transform: translateY(-1px);
+  }
+
+  .field::placeholder {
+    color: color-mix(in oklab, var(--ink-soft) 75%, transparent);
+  }
+
+  .field:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  /* Inline messages. Each one carries words, so colour is never the only signal. */
+  .notice-error,
+  .notice-success,
+  .notice-warn {
+    border-radius: 0.75rem;
+    border: 1px solid;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .notice-error {
+    color: var(--debt);
+    border-color: color-mix(in oklab, var(--debt) 35%, transparent);
+    background: color-mix(in oklab, var(--debt) 10%, transparent);
+  }
+
+  .notice-success {
+    color: var(--safe);
+    border-color: color-mix(in oklab, var(--safe) 35%, transparent);
+    background: color-mix(in oklab, var(--safe) 10%, transparent);
+  }
+
+  .notice-warn {
+    color: var(--ink);
+    border-color: color-mix(in oklab, var(--gold) 40%, transparent);
+    background: color-mix(in oklab, var(--gold) 10%, transparent);
+  }
 }
 
 .app-nav a[data-active="true"] {
@@ -416,4 +521,25 @@ dialog.sheet::backdrop {
   .formula-float {
     display: none;
   }
+}
+
+/* Loading placeholders: a soft shimmer that stops for reduced-motion users. */
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--paper-deep) 0%,
+    color-mix(in oklab, var(--paper-deep) 55%, var(--card)) 50%,
+    var(--paper-deep) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
 }
