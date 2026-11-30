@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { formatINR } from "@/lib/finance";
-import { formatMonthLabel } from "@/lib/dates";
+import { formatMonthLabel, todayIsoDate } from "@/lib/dates";
 import {
   KITCHEN_GROUPS,
   MODIFICATION_OPTIONS,
@@ -35,7 +35,7 @@ type Draft = {
 };
 
 function todayKey() {
-  return new Date().toISOString().slice(0, 10);
+  return todayIsoDate();
 }
 
 function defaultDate(sectionId: HouseSectionId, monthKey: string) {

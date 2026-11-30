@@ -14,7 +14,12 @@ import {
   updateExpense,
 } from "@/lib/actions/expenses";
 import { DEFAULT_EXPENSE_LABELS, formatINR } from "@/lib/finance";
-import { currentMonthKey, formatMonthLabel, formatShortDate } from "@/lib/dates";
+import {
+  currentMonthKey,
+  defaultDateForMonth,
+  formatMonthLabel,
+  formatShortDate,
+} from "@/lib/dates";
 
 type Expense = Awaited<ReturnType<typeof listExpenses>>[number];
 type FieldDef = Awaited<ReturnType<typeof listFieldDefs>>[number];
@@ -29,8 +34,8 @@ type FormState = {
   renewalDate: string;
 };
 
-const emptyForm = (): FormState => ({
-  date: new Date().toISOString().slice(0, 10),
+const emptyForm = (monthKey = currentMonthKey()): FormState => ({
+  date: defaultDateForMonth(monthKey),
   label: "Lunch",
   customLabel: "",
   amount: "",
@@ -180,7 +185,7 @@ export default function ExpensesClient({
 
   function cancelEdit() {
     setEditingId(null);
-    setForm(emptyForm());
+    setForm(emptyForm(selectedMonthKey));
     setCustomValues({});
     setError(null);
   }
@@ -245,7 +250,12 @@ export default function ExpensesClient({
             <select
               className="field"
               value={selectedMonthKey}
-              onChange={(e) => setSelectedMonthKey(e.target.value)}
+              onChange={(e) => {
+                const key = e.target.value;
+                setSelectedMonthKey(key);
+                // New entries default into the month being viewed.
+                if (!editingId) setForm((f) => ({ ...f, date: defaultDateForMonth(key) }));
+              }}
             >
               {months.map((month) => (
                 <option key={month.key} value={month.key}>

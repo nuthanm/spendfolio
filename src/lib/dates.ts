@@ -8,6 +8,20 @@ export function currentMonthKey(d = new Date()) {
   return `${y}-${m}`;
 }
 
+/** Today's date as YYYY-MM-DD in the user's local time zone (not UTC). */
+export function todayIsoDate(d = new Date()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+/** Today if it falls in the month, otherwise the 1st of that month. */
+export function defaultDateForMonth(monthKey: string) {
+  const today = todayIsoDate();
+  return today.startsWith(monthKey) ? today : `${monthKey}-01`;
+}
+
 export function formatMonthLabel(monthKey: string) {
   const [y, m] = monthKey.split("-").map(Number);
   return new Date(y, m - 1, 1).toLocaleString("en-IN", {
