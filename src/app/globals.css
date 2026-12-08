@@ -34,6 +34,13 @@
   --goal-2: #c8641f;
   --goal-3: #7c5cd6;
   --goal-4: #b5871a;
+  /* Baby expense categories (validated in this order, incl. wrap-around). */
+  --cat-1: #2a78d6;
+  --cat-2: #1a8f6e;
+  --cat-3: #c8641f;
+  --cat-4: #7c5cd6;
+  --cat-5: #b5871a;
+  --cat-6: #c2456b;
   --background: var(--paper);
   --foreground: var(--ink);
   color-scheme: light;
@@ -73,6 +80,12 @@
   --goal-2: #e07a35;
   --goal-3: #9a7ce8;
   --goal-4: #b8891f;
+  --cat-1: #4f94e8;
+  --cat-2: #3fb48c;
+  --cat-3: #e07a35;
+  --cat-4: #9a7ce8;
+  --cat-5: #b8891f;
+  --cat-6: #e0628a;
     color-scheme: dark;
   }
 }
@@ -109,6 +122,12 @@
   --goal-2: #e07a35;
   --goal-3: #9a7ce8;
   --goal-4: #b8891f;
+  --cat-1: #4f94e8;
+  --cat-2: #3fb48c;
+  --cat-3: #e07a35;
+  --cat-4: #9a7ce8;
+  --cat-5: #b8891f;
+  --cat-6: #e0628a;
   color-scheme: dark;
 }
 

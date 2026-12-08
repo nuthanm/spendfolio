@@ -480,7 +480,10 @@ function parseLocalDate(iso: string) {
 /** Age in fractional years. 0 when the date of birth is not set; negative before birth. */
 export function ageInYears(dob: string, now = new Date()): number {
   if (!dob) return 0;
-  return (now.getTime() - parseLocalDate(dob).getTime()) / (365.2425 * DAY_MS);
+  // Whole days only, so the server render and the browser agree on every figure.
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.round((today.getTime() - parseLocalDate(dob).getTime()) / DAY_MS);
+  return days / 365.2425;
 }
 
 export function formatAge(dob: string, now = new Date()): string {
@@ -721,3 +724,72 @@ export function compactINR(amount: number) {
   if (abs >= 1e3) return `${sign}₹${(abs / 1e3).toFixed(abs >= 1e4 ? 0 : 1)}k`;
   return `${sign}₹${Math.round(abs)}`;
 }
+
+/* ----------------------------------------------------------------- expenses */
+
+export const BABY_EXPENSE_CATEGORIES = [
+  "Diapers & wipes",
+  "Milk & formula",
+  "Food & snacks",
+  "Clothes & shoes",
+  "Doctor & hospital",
+  "Medicines",
+  "Vaccines",
+  "Toys & books",
+  "Daycare / nanny",
+  "School fees",
+  "Classes & activities",
+  "Insurance premium",
+  "Functions & gifts",
+  "Travel",
+  "Bath & hygiene",
+  "Other",
+] as const;
+
+export type ChildExpenseRow = {
+  id: string;
+  date: string;
+  monthKey: string;
+  category: string;
+  amount: number;
+  note: string;
+};
+
+export type CategoryTotal = { category: string; amount: number };
+
+export function totalsByCategory(rows: ChildExpenseRow[]): CategoryTotal[] {
+  const map = new Map<string, number>();
+  for (const r of rows) map.set(r.category, (map.get(r.category) ?? 0) + r.amount);
+  return [...map.entries()].map(([category, amount]) => ({ category, amount })).sort((a, b) => b.amount - a.amount);
+}
+
+export function totalsByMonth(rows: ChildExpenseRow[]): Map<string, number> {
+  const map = new Map<string, number>();
+  for (const r of rows) map.set(r.monthKey, (map.get(r.monthKey) ?? 0) + r.amount);
+  return map;
+}
+
+/** The last `count` month keys ending at `endKey`, oldest first. */
+export function monthRange(endKey: string, count: number): string[] {
+  const [y, m] = endKey.split("-").map(Number);
+  const out: string[] = [];
+  for (let i = count - 1; i >= 0; i -= 1) {
+    const d = new Date(y, m - 1 - i, 1);
+    out.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
+  }
+  return out;
+}
+
+/**
+ * Colour slot per category, fixed by all-time spend so a category keeps its
+ * colour when you change month. Six slots; the rest share the neutral "Other".
+ */
+export function categoryColorMap(rows: ChildExpenseRow[]): Map<string, string> {
+  const map = new Map<string, string>();
+  totalsByCategory(rows)
+    .slice(0, 6)
+    .forEach((t, i) => map.set(t.category, `var(--cat-${i + 1})`));
+  return map;
+}
+
+export const OTHER_COLOR = "var(--chart-9)";

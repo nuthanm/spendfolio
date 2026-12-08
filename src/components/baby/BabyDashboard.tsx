@@ -7,6 +7,11 @@ import {
   analyseProtection,
   analyseRetirement,
   analyseStage,
+  categoryColorMap,
+  monthRange,
+  totalsByCategory,
+  totalsByMonth,
+  type ChildExpenseRow,
   compactINR,
   formatAge,
   yearAtAge,
@@ -14,7 +19,8 @@ import {
   type ChildPlanData,
 } from "@/lib/baby";
 import { daysUntil, formatINR } from "@/lib/finance";
-import { todayIsoDate } from "@/lib/dates";
+import { currentMonthKey, formatMonthLabel, todayIsoDate } from "@/lib/dates";
+import { MonthBars, TopCategories } from "@/components/baby/expense-charts";
 import { Badge } from "@/components/ui";
 import { GOAL_COLORS, GoalBar, Ring, Section, Stat } from "@/components/baby/ui";
 import { EducationTimeline, MonthlyPlanBar, type PlanSlice } from "@/components/baby/charts";
@@ -33,10 +39,12 @@ function delayMultiplier(returnPct: number, years: number) {
 export function BabyDashboard({
   details,
   plan,
+  expenses,
   onOpen,
 }: {
   details: ChildDetails;
   plan: ChildPlanData;
+  expenses: ChildExpenseRow[];
   onOpen: (tab: BabyTab) => void;
 }) {
   const today = todayIsoDate();
@@ -113,6 +121,17 @@ export function BabyDashboard({
   );
   insights.push("Review once a year on the birthday: update fees, what is saved, and step the monthly amount up with your salary.");
 
+  // Monthly spending
+  const thisMonth = currentMonthKey();
+  const byMonth = totalsByMonth(expenses);
+  const months12 = monthRange(thisMonth, 12);
+  const spentNow = byMonth.get(thisMonth) ?? 0;
+  const spentPrev = byMonth.get(months12[10]) ?? 0;
+  const spendChange = spentPrev > 0 ? ((spentNow - spentPrev) / spentPrev) * 100 : null;
+  const spentAll = expenses.reduce((t, e) => t + e.amount, 0);
+  const spendMonths = [...byMonth.values()].filter((v) => v > 0).length;
+  const spentYear = months12.reduce((t, k) => t + (byMonth.get(k) ?? 0), 0);
+
   return (
     <div className="space-y-6">
       <section className="rounded-2xl border border-line bg-white/70 p-5">
@@ -167,6 +186,46 @@ export function BabyDashboard({
           />
         </div>
       </section>
+
+      <Section
+        title={`Monthly spending on ${name}`}
+        description="What is being spent now, month on month, and where it goes most."
+        action={
+          <button type="button" className="btn-secondary px-3 py-2 text-sm" onClick={() => onOpen("expenses")}>
+            Add expense
+          </button>
+        }
+      >
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Stat
+            label={formatMonthLabel(thisMonth)}
+            value={formatINR(spentNow)}
+            note={spendChange === null ? "no spending last month" : `${spendChange >= 0 ? "▲" : "▼"} ${Math.abs(spendChange).toFixed(0)}% vs last month`}
+            tone={spendChange === null ? undefined : spendChange > 0 ? "warn" : "good"}
+          />
+          <Stat label="Average per month" value={formatINR(spendMonths ? spentAll / spendMonths : 0)} note={`${spendMonths} month${spendMonths === 1 ? "" : "s"} recorded`} />
+          <Stat label="Last 12 months" value={compactINR(spentYear)} />
+          <Stat label="All time" value={compactINR(spentAll)} note={`${expenses.length} ${expenses.length === 1 ? "entry" : "entries"}`} />
+        </div>
+        <div className="mt-5 grid gap-6 xl:grid-cols-2">
+          <div>
+            <h3 className="mb-3 text-sm font-semibold text-ink">Month on month</h3>
+            <MonthBars
+              months={months12.map((k) => {
+                const [y, m] = k.split("-").map(Number);
+                const label = new Date(y, m - 1, 1).toLocaleString("en-IN", { month: "short" });
+                return { key: k, label, amount: byMonth.get(k) ?? 0 };
+              })}
+              selected={thisMonth}
+              onSelect={() => onOpen("expenses")}
+            />
+          </div>
+          <div>
+            <h3 className="mb-3 text-sm font-semibold text-ink">Top 5 categories (all time)</h3>
+            <TopCategories items={totalsByCategory(expenses).slice(0, 5)} colors={categoryColorMap(expenses)} total={spentAll} />
+          </div>
+        </div>
+      </Section>
 
       <div className="grid gap-6 xl:grid-cols-2">
         <Section

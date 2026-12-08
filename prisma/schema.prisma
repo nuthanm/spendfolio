@@ -30,6 +30,7 @@ model User {
   houseExpenses   HouseExpense[]
   viewLinks       SpendViewLink[]
   children        ChildPlan[]
+  childExpenses   ChildExpense[]
 }
 
 model Session {
@@ -228,6 +229,24 @@ model ChildPlan {
   plan      String   @default("{}") // JSON: education, protection, goals, retirement, vaccines
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  expenses  ChildExpense[]
 
   @@index([userId])
+}
+
+model ChildExpense {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  childId   String
+  child     ChildPlan @relation(fields: [childId], references: [id], onDelete: Cascade)
+  date      String
+  monthKey  String // YYYY-MM
+  category  String
+  amount    Float
+  note      String    @default("")
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([userId, childId, monthKey])
 }

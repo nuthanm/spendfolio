@@ -10,7 +10,10 @@ import {
   saveChildPlan,
   type BabyData,
 } from "@/lib/actions/baby";
-import type { ChildDetails, ChildPlanData } from "@/lib/baby";
+import type { ChildDetails, ChildExpenseRow, ChildPlanData } from "@/lib/baby";
+import { listChildExpenses } from "@/lib/actions/baby-expenses";
+import { currentMonthKey } from "@/lib/dates";
+import { ExpensesTab } from "@/components/baby/ExpensesTab";
 import { BabyDashboard } from "@/components/baby/BabyDashboard";
 import { ProfileTab } from "@/components/baby/ProfileTab";
 import { EducationTab } from "@/components/baby/EducationTab";
@@ -19,10 +22,11 @@ import { GoalsTab } from "@/components/baby/GoalsTab";
 import { RetirementTab } from "@/components/baby/RetirementTab";
 import { HealthTab } from "@/components/baby/HealthTab";
 
-export type BabyTab = "dashboard" | "profile" | "education" | "protection" | "goals" | "retirement" | "health";
+export type BabyTab = "dashboard" | "expenses" | "profile" | "education" | "protection" | "goals" | "retirement" | "health";
 
 const TABS: { id: BabyTab; label: string }[] = [
   { id: "dashboard", label: "Dashboard" },
+  { id: "expenses", label: "Monthly expenses" },
   { id: "profile", label: "Baby details" },
   { id: "education", label: "Education" },
   { id: "protection", label: "Insurance" },
@@ -43,6 +47,24 @@ export function BabyPageClient({ initialData }: { initialData: BabyData }) {
   const [newName, setNewName] = useState("");
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [expenses, setExpenses] = useState<ChildExpenseRow[]>([]);
+  const [monthKey, setMonthKey] = useState(currentMonthKey);
+  const childId = data.child.id;
+
+  useEffect(() => {
+    let live = true;
+    listChildExpenses(childId)
+      .then((rows) => live && setExpenses(rows))
+      .catch(() => live && setExpenses([]));
+    return () => {
+      live = false;
+    };
+  }, [childId]);
+
+  function reloadExpenses(message: string) {
+    listChildExpenses(childId).then(setExpenses);
+    flash(message);
+  }
   const [success, setSuccess] = useState<string | null>(null);
 
   function load(next: BabyData) {
@@ -202,7 +224,17 @@ export function BabyPageClient({ initialData }: { initialData: BabyData }) {
         </div>
       </nav>
 
-      {tab === "dashboard" ? <BabyDashboard details={details} plan={plan} onOpen={setTab} /> : null}
+      {tab === "dashboard" ? <BabyDashboard details={details} plan={plan} expenses={expenses} onOpen={setTab} /> : null}
+      {tab === "expenses" ? (
+        <ExpensesTab
+          childId={childId}
+          childName={details.name || "Baby"}
+          expenses={expenses}
+          monthKey={monthKey}
+          onMonthKey={setMonthKey}
+          onChanged={reloadExpenses}
+        />
+      ) : null}
       {tab === "profile" ? <ProfileTab details={details} onChange={updateDetails} /> : null}
       {tab === "education" ? <EducationTab details={details} plan={plan} onChange={updatePlan} /> : null}
       {tab === "protection" ? <ProtectionTab details={details} plan={plan} onChange={updatePlan} /> : null}
