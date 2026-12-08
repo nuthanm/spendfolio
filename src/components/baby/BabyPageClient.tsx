@@ -1,0 +1,230 @@
+"use client";
+
+import { useEffect, useState, useTransition } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  createChild,
+  deleteChild,
+  getBabyData,
+  saveChildDetails,
+  saveChildPlan,
+  type BabyData,
+} from "@/lib/actions/baby";
+import type { ChildDetails, ChildPlanData } from "@/lib/baby";
+import { BabyDashboard } from "@/components/baby/BabyDashboard";
+import { ProfileTab } from "@/components/baby/ProfileTab";
+import { EducationTab } from "@/components/baby/EducationTab";
+import { ProtectionTab } from "@/components/baby/ProtectionTab";
+import { GoalsTab } from "@/components/baby/GoalsTab";
+import { RetirementTab } from "@/components/baby/RetirementTab";
+import { HealthTab } from "@/components/baby/HealthTab";
+
+export type BabyTab = "dashboard" | "profile" | "education" | "protection" | "goals" | "retirement" | "health";
+
+const TABS: { id: BabyTab; label: string }[] = [
+  { id: "dashboard", label: "Dashboard" },
+  { id: "profile", label: "Baby details" },
+  { id: "education", label: "Education" },
+  { id: "protection", label: "Insurance" },
+  { id: "goals", label: "Marriage & goals" },
+  { id: "retirement", label: "Retirement" },
+  { id: "health", label: "Vaccines & growth" },
+];
+
+export function BabyPageClient({ initialData }: { initialData: BabyData }) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [data, setData] = useState(initialData);
+  const [details, setDetails] = useState<ChildDetails>(initialData.child.details);
+  const [plan, setPlan] = useState<ChildPlanData>(initialData.child.plan);
+  const [dirty, setDirty] = useState(false);
+  const [tab, setTab] = useState<BabyTab>("dashboard");
+  const [adding, setAdding] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+
+  function load(next: BabyData) {
+    setData(next);
+    setDetails(next.child.details);
+    setPlan(next.child.plan);
+    setDirty(false);
+  }
+
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  function flash(message: string) {
+    setSuccess(message);
+    setTimeout(() => setSuccess(null), 2000);
+  }
+
+  function updateDetails(updater: (prev: ChildDetails) => ChildDetails) {
+    setDetails(updater);
+    setDirty(true);
+  }
+
+  function updatePlan(updater: (prev: ChildPlanData) => ChildPlanData) {
+    setPlan(updater);
+    setDirty(true);
+  }
+
+  function setUrl(id: string) {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("id", id);
+    router.replace(`/baby?${params.toString()}`, { scroll: false });
+  }
+
+  function switchTo(id: string) {
+    if (dirty && !confirm("You have unsaved changes. Switch without saving?")) return;
+    setUrl(id);
+    startTransition(async () => load(await getBabyData(id)));
+  }
+
+  function save() {
+    const id = data.child.id;
+    startTransition(async () => {
+      const [a, b] = await Promise.all([
+        saveChildDetails(id, JSON.stringify(details)),
+        saveChildPlan(id, JSON.stringify(plan)),
+      ]);
+      const failed = "error" in a ? a : "error" in b ? b : null;
+      if (failed && "error" in failed) {
+        setError(failed.error);
+        return;
+      }
+      setError(null);
+      load(await getBabyData(id));
+      flash("Saved");
+    });
+  }
+
+  function discard() {
+    setDetails(data.child.details);
+    setPlan(data.child.plan);
+    setDirty(false);
+  }
+
+  function addChild(e: React.FormEvent) {
+    e.preventDefault();
+    if (dirty && !confirm("You have unsaved changes. Add a child without saving?")) return;
+    startTransition(async () => {
+      const res = await createChild(newName);
+      if ("error" in res) {
+        setError(res.error);
+        return;
+      }
+      if (res.id) {
+        setUrl(res.id);
+        load(await getBabyData(res.id));
+        setTab("profile");
+      }
+      setAdding(false);
+      setNewName("");
+      flash("Child added");
+    });
+  }
+
+  function removeChild() {
+    const name = details.name || "this child";
+    if (!confirm(`Delete ${name} and the whole plan? This cannot be undone.`)) return;
+    startTransition(async () => {
+      const res = await deleteChild(data.child.id);
+      if ("error" in res) {
+        setError(res.error);
+        return;
+      }
+      const next = await getBabyData();
+      setUrl(next.child.id);
+      load(next);
+      flash("Deleted");
+    });
+  }
+
+  return (
+    <div className="space-y-6 anim-rise">
+      {error ? <div role="alert" className="notice-error">{error}</div> : null}
+      {success ? <div role="status" className="notice-success">{success}</div> : null}
+
+      <section className="flex flex-wrap items-end justify-between gap-3 rounded-xl border border-line bg-white/50 p-4">
+        <label className="min-w-56 flex-1">
+          <span className="mb-1 block text-xs text-ink-soft">Child</span>
+          <select className="field" value={data.child.id} disabled={pending} onChange={(e) => switchTo(e.target.value)}>
+            {data.children.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="btn-secondary px-3 py-2 text-sm" disabled={pending} onClick={() => setAdding((v) => !v)}>
+            {adding ? "Cancel" : "Add child"}
+          </button>
+          {data.children.length > 1 ? (
+            <button type="button" className="px-3 py-2 text-sm text-coral hover:underline" disabled={pending} onClick={removeChild}>
+              Delete child
+            </button>
+          ) : null}
+        </div>
+        {adding ? (
+          <form className="flex w-full flex-wrap items-end gap-2" onSubmit={addChild}>
+            <label className="min-w-56 flex-1">
+              <span className="mb-1 block text-xs text-ink-soft">Name (or leave blank)</span>
+              <input className="field" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Baby" />
+            </label>
+            <button className="btn-primary px-4 py-2 text-sm" type="submit" disabled={pending}>
+              Create
+            </button>
+          </form>
+        ) : null}
+      </section>
+
+      <nav aria-label="Baby sections" className="sticky top-2 z-20 rounded-2xl border border-line bg-surface p-1.5 shadow-[var(--shadow-soft)]">
+        <div className="flex gap-1 overflow-x-auto">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              data-active={tab === t.id}
+              aria-current={tab === t.id ? "page" : undefined}
+              className="min-h-10 shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-medium text-ink-soft transition-colors hover:bg-paper-deep/60 hover:text-ink data-[active=true]:bg-paper-deep data-[active=true]:text-ink"
+              onClick={() => setTab(t.id)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+      </nav>
+
+      {tab === "dashboard" ? <BabyDashboard details={details} plan={plan} onOpen={setTab} /> : null}
+      {tab === "profile" ? <ProfileTab details={details} onChange={updateDetails} /> : null}
+      {tab === "education" ? <EducationTab details={details} plan={plan} onChange={updatePlan} /> : null}
+      {tab === "protection" ? <ProtectionTab details={details} plan={plan} onChange={updatePlan} /> : null}
+      {tab === "goals" ? <GoalsTab details={details} plan={plan} onChange={updatePlan} /> : null}
+      {tab === "retirement" ? <RetirementTab plan={plan} onChange={updatePlan} /> : null}
+      {tab === "health" ? (
+        <HealthTab details={details} plan={plan} onDetails={updateDetails} onPlan={updatePlan} />
+      ) : null}
+
+      {dirty ? (
+        <div className="sticky bottom-24 z-30 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3 shadow-[var(--shadow-soft)] md:bottom-4">
+          <p className="text-sm font-medium text-ink">You have unsaved changes</p>
+          <div className="flex gap-2">
+            <button type="button" className="btn-secondary px-4 py-2 text-sm" disabled={pending} onClick={discard}>
+              Discard
+            </button>
+            <button type="button" className="btn-primary px-4 py-2 text-sm" disabled={pending} onClick={save}>
+              {pending ? "Saving…" : "Save"}
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}

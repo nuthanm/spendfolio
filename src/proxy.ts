@@ -4,7 +4,7 @@ import { jwtVerify } from "jose";
 const SESSION_COOKIE = "spendfolio_session";
 const PENDING_COOKIE = "spendfolio_pending";
 
-const PROTECTED = ["/dashboard", "/income", "/expenses", "/import", "/account", "/house"];
+const PROTECTED = ["/dashboard", "/income", "/expenses", "/import", "/account", "/house", "/baby"];
 
 function secretKey() {
   const secret = process.env.AUTH_SECRET || "spendfolio-dev-secret-change-me-in-production-32chars";
@@ -59,6 +59,7 @@ export const config = {
     "/import/:path*",
     "/account/:path*",
     "/house/:path*",
+    "/baby/:path*",
     "/login/2fa",
   ],
 };

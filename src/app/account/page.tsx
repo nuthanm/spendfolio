@@ -151,7 +151,7 @@ export default function AccountPage() {
         <section className="rounded-2xl border border-line bg-white/50 p-5 anim-rise">
           <h2 className="text-lg font-bold text-ink">Wealth modules</h2>
           <p className="mt-2 text-sm text-ink-soft">
-            Enable Gold, Silver, or House tracking to get started.
+            Enable Gold, Silver, House, or Baby planning to get started.
           </p>
           <div className="mt-4 space-y-2">
             {WEALTH_MODULES.map((module) => (
@@ -179,6 +179,7 @@ export default function AccountPage() {
                     {module === "gold" && "Track gold accumulation, goals, and profit/loss on sales"}
                     {module === "silver" && "Track silver accumulation, goals, and profit/loss on sales"}
                     {module === "house" && "Track multiple properties, builder payments, living costs, and house contacts"}
+                    {module === "baby" && "Birth details, education fund per class, insurance cover, marriage and retirement goals, vaccines"}
                   </p>
                 </div>
               </label>

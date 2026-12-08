@@ -17,7 +17,7 @@ model User {
   totpLastStep    Int?      // last accepted TOTP time step (replay protection)
   failedAuthCount Int       @default(0) // bad passwords + bad 2FA codes since last full sign-in
   authLockedUntil DateTime?
-  enabledModules  String    @default("[]") // JSON array: gold | silver | house
+  enabledModules  String    @default("[]") // JSON array: gold | silver | house | baby
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
   sessions        Session[]
@@ -29,6 +29,7 @@ model User {
   houseProfiles   HouseProfile[]
   houseExpenses   HouseExpense[]
   viewLinks       SpendViewLink[]
+  children        ChildPlan[]
 }
 
 model Session {
@@ -216,4 +217,17 @@ model SpendViewSession {
 
   @@index([linkId])
   @@map("spend_view_sessions")
+}
+
+model ChildPlan {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String   @default("Baby")
+  details   String   @default("{}") // JSON: birth, astro, medical and growth details
+  plan      String   @default("{}") // JSON: education, protection, goals, retirement, vaccines
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
 }

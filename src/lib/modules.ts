@@ -1,10 +1,11 @@
-export const WEALTH_MODULES = ["gold", "silver", "house"] as const;
+export const WEALTH_MODULES = ["gold", "silver", "house", "baby"] as const;
 export type WealthModule = (typeof WEALTH_MODULES)[number];
 
 export const MODULE_ROUTES: Record<WealthModule, { href: string; label: string }> = {
   gold: { href: "/gold", label: "Gold" },
   silver: { href: "/silver", label: "Silver" },
   house: { href: "/house", label: "House" },
+  baby: { href: "/baby", label: "Baby" },
 };
 
 export function parseEnabledModules(raw: string): WealthModule[] {

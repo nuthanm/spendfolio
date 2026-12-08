@@ -29,6 +29,11 @@
   --chart-7: #1a8f6e;
   --chart-8: #a8861c;
   --chart-9: #5a6f66;
+  /* Baby planner goal series (validated categorical set, light surface). */
+  --goal-1: #2a78d6;
+  --goal-2: #c8641f;
+  --goal-3: #7c5cd6;
+  --goal-4: #b5871a;
   --background: var(--paper);
   --foreground: var(--ink);
   color-scheme: light;
@@ -64,6 +69,10 @@
     --chart-7: #5fd3ab;
     --chart-8: #e0c060;
     --chart-9: #8fa59b;
+  --goal-1: #4f94e8;
+  --goal-2: #e07a35;
+  --goal-3: #9a7ce8;
+  --goal-4: #b8891f;
     color-scheme: dark;
   }
 }
@@ -96,6 +105,10 @@
   --chart-7: #5fd3ab;
   --chart-8: #e0c060;
   --chart-9: #8fa59b;
+  --goal-1: #4f94e8;
+  --goal-2: #e07a35;
+  --goal-3: #9a7ce8;
+  --goal-4: #b8891f;
   color-scheme: dark;
 }
 

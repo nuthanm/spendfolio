@@ -8,6 +8,7 @@ import { getEnabledModules } from "@/lib/actions/modules";
 import { MODULE_ROUTES, type WealthModule } from "@/lib/modules";
 import { QuickAddSheet } from "@/components/QuickAddSheet";
 import {
+  BabyIcon,
   BuildingIcon,
   CloseIcon,
   CoinsIcon,
@@ -31,7 +32,7 @@ const ACCOUNT: NavItem = { href: "/account", label: "Account", Icon: UserIcon };
 
 function moduleItem(module: WealthModule): NavItem {
   const route = MODULE_ROUTES[module];
-  return { href: route.href, label: route.label, Icon: module === "house" ? BuildingIcon : CoinsIcon };
+  return { href: route.href, label: route.label, Icon: module === "house" ? BuildingIcon : module === "baby" ? BabyIcon : CoinsIcon };
 }
 
 function isActive(pathname: string, href: string) {
