@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import {
   BABY_EXPENSE_CATEGORIES,
+  OTHER_CATEGORY,
+  isPresetCategory,
   OTHER_COLOR,
   categoryColorMap,
   compactINR,
@@ -40,7 +42,8 @@ export function donutSlices(rows: ChildExpenseRow[], colors: Map<string, string>
   return slices;
 }
 
-type Draft = { id: string | null; date: string; category: string; amount: number | null; note: string };
+/** `category` is the dropdown choice; `custom` holds the typed name when it is "Other". */
+type Draft = { id: string | null; date: string; category: string; custom: string; amount: number | null; note: string };
 
 export function ExpensesTab({
   childId,
@@ -59,7 +62,7 @@ export function ExpensesTab({
 }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const blank = (): Draft => ({ id: null, date: defaultDateForMonth(monthKey), category: BABY_EXPENSE_CATEGORIES[0], amount: null, note: "" });
+  const blank = (): Draft => ({ id: null, date: defaultDateForMonth(monthKey), category: BABY_EXPENSE_CATEGORIES[0], custom: "", amount: null, note: "" });
   const [draft, setDraft] = useState<Draft>(blank);
   const [draftMonth, setDraftMonth] = useState(monthKey);
   // A new entry follows the month being viewed; an edit in progress keeps its own date.
@@ -82,6 +85,8 @@ export function ExpensesTab({
   const last12 = monthRange(monthKey, 12);
   const overallTop = totalsByCategory(expenses).slice(0, 5);
   const monthTop = totalsByCategory(monthRows)[0];
+  // Custom names already used, offered as suggestions so spelling stays consistent.
+  const customUsed = [...new Set(expenses.map((e) => e.category).filter((c) => !isPresetCategory(c)))].sort();
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -89,7 +94,12 @@ export function ExpensesTab({
       setError("Enter an amount above zero.");
       return;
     }
-    const input = { date: draft.date, category: draft.category, amount: draft.amount, note: draft.note };
+    const category = draft.category === OTHER_CATEGORY ? draft.custom.trim() : draft.category;
+    if (!category) {
+      setError("Type a name for the Other category.");
+      return;
+    }
+    const input = { date: draft.date, category, amount: draft.amount, note: draft.note };
     startTransition(async () => {
       const res = draft.id ? await updateChildExpense(draft.id, input) : await addChildExpense(childId, input);
       if ("error" in res) {
@@ -99,7 +109,7 @@ export function ExpensesTab({
       setError(null);
       const savedMonth = draft.date.slice(0, 7);
       if (savedMonth !== monthKey) onMonthKey(savedMonth);
-      setDraft({ ...blank(), date: draft.date, category: draft.category });
+      setDraft({ ...blank(), date: draft.date, category: draft.category, custom: draft.custom });
       onChanged(draft.id ? "Expense updated" : "Expense added");
     });
   }
@@ -146,12 +156,28 @@ export function ExpensesTab({
           </Field>
           <Field label="Category">
             <select className="field" value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })}>
-              {[...BABY_EXPENSE_CATEGORIES, ...(BABY_EXPENSE_CATEGORIES.includes(draft.category as never) ? [] : [draft.category])].map((c) => (
+              {BABY_EXPENSE_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
-                  {c}
+                  {c === OTHER_CATEGORY ? "Other (type your own)" : c}
                 </option>
               ))}
             </select>
+            {draft.category === OTHER_CATEGORY ? (
+              <input
+                className="field mt-2"
+                aria-label="Custom category"
+                placeholder="Type category, e.g. Photoshoot"
+                maxLength={60}
+                list="baby-custom-categories"
+                value={draft.custom}
+                onChange={(e) => setDraft({ ...draft, custom: e.target.value })}
+              />
+            ) : null}
+            <datalist id="baby-custom-categories">
+              {customUsed.map((c) => (
+                <option key={c} value={c} />
+              ))}
+            </datalist>
           </Field>
           <Field label="Amount">
             <NumInput money value={draft.amount} onChange={(v) => setDraft({ ...draft, amount: v })} />
@@ -259,7 +285,14 @@ export function ExpensesTab({
                     type="button"
                     className="text-sm text-mint hover:underline"
                     onClick={() => {
-                      setDraft({ id: e.id, date: e.date, category: e.category, amount: e.amount, note: e.note });
+                      setDraft({
+                        id: e.id,
+                        date: e.date,
+                        category: isPresetCategory(e.category) ? e.category : OTHER_CATEGORY,
+                        custom: isPresetCategory(e.category) ? "" : e.category,
+                        amount: e.amount,
+                        note: e.note,
+                      });
                       document.getElementById("baby-expense-form")?.scrollIntoView({ behavior: "smooth" });
                     }}
                   >

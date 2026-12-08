@@ -727,24 +727,43 @@ export function compactINR(amount: number) {
 
 /* ----------------------------------------------------------------- expenses */
 
+/** One spend each; pick "Other" to type your own category. */
 export const BABY_EXPENSE_CATEGORIES = [
-  "Diapers & wipes",
-  "Milk & formula",
-  "Food & snacks",
-  "Clothes & shoes",
-  "Doctor & hospital",
+  "Diapers",
+  "Wipes",
+  "Milk",
+  "Formula",
+  "Baby food",
+  "Snacks",
+  "Clothes",
+  "Shoes",
+  "Doctor",
+  "Hospital",
   "Medicines",
   "Vaccines",
-  "Toys & books",
-  "Daycare / nanny",
+  "Bath products",
+  "Skin care",
+  "Feeding bottles",
+  "Baby gear",
+  "Toys",
+  "Books",
+  "Daycare",
+  "Nanny",
   "School fees",
-  "Classes & activities",
+  "Classes",
+  "Activities",
   "Insurance premium",
-  "Functions & gifts",
+  "Functions",
+  "Gifts",
   "Travel",
-  "Bath & hygiene",
   "Other",
 ] as const;
+
+export const OTHER_CATEGORY = "Other";
+
+export function isPresetCategory(value: string) {
+  return (BABY_EXPENSE_CATEGORIES as readonly string[]).includes(value);
+}
 
 export type ChildExpenseRow = {
   id: string;
