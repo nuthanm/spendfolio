@@ -26,6 +26,7 @@ import { GOAL_COLORS, GoalBar, Ring, Section, Stat } from "@/components/baby/ui"
 import { EducationTimeline, MonthlyPlanBar, type PlanSlice } from "@/components/baby/charts";
 import { vaccineState } from "@/components/baby/HealthTab";
 import type { BabyTab } from "@/components/baby/BabyPageClient";
+import { eventColorMap, giftTotals, investedByEvent, investmentSummary, summariseByEvent, type ChildGiftRow, type ChildInvestmentRow } from "@/lib/baby-gifts";
 
 /** How much bigger the monthly amount gets if the start slips by one year. */
 function delayMultiplier(returnPct: number, years: number) {
@@ -40,11 +41,15 @@ export function BabyDashboard({
   details,
   plan,
   expenses,
+  gifts,
+  investments,
   onOpen,
 }: {
   details: ChildDetails;
   plan: ChildPlanData;
   expenses: ChildExpenseRow[];
+  gifts: ChildGiftRow[];
+  investments: ChildInvestmentRow[];
   onOpen: (tab: BabyTab) => void;
 }) {
   const today = todayIsoDate();
@@ -131,6 +136,16 @@ export function BabyDashboard({
   const spentAll = expenses.reduce((t, e) => t + e.amount, 0);
   const spendMonths = [...byMonth.values()].filter((v) => v > 0).length;
   const spentYear = months12.reduce((t, k) => t + (byMonth.get(k) ?? 0), 0);
+
+  // Gifts
+  const giftSum = giftTotals(gifts);
+  const giftEvents = summariseByEvent(gifts);
+  const giftInvested = [...investedByEvent(investments, today).values()].reduce((t, v) => t + v, 0);
+  const giftChecks = investments.map((i) => ({ closed: i.closed, ...investmentSummary(i, today, details.gender) }));
+  const liveInv = giftChecks.filter((x) => !x.closed);
+  const giftWorth = liveInv.reduce((t, x) => t + x.valueNow, 0);
+  const giftProjected = liveInv.reduce((t, x) => t + x.projected, 0);
+  const weak = giftChecks.filter((x) => x.verdict.tone === "debt").length;
 
   return (
     <div className="space-y-6">
@@ -225,6 +240,57 @@ export function BabyDashboard({
             <TopCategories items={totalsByCategory(expenses).slice(0, 5)} colors={categoryColorMap(expenses)} total={spentAll} />
           </div>
         </div>
+      </Section>
+
+      <Section
+        title={`Gifts for ${name}`}
+        description="Everything received so far, by event, and how much of the cash is working."
+        action={
+          <div className="flex gap-2">
+            <button type="button" className="btn-secondary px-3 py-2 text-sm" onClick={() => onOpen("gifts")}>
+              Add gift
+            </button>
+            <button type="button" className="btn-secondary px-3 py-2 text-sm" onClick={() => onOpen("gift-investments")}>
+              Investments
+            </button>
+          </div>
+        }
+      >
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Stat
+            label="Total received"
+            value={compactINR(giftSum.cash + giftSum.itemValue)}
+            note={`${giftSum.gifts} gifts · ${giftSum.givers} people`}
+            tone={giftSum.gifts ? "good" : undefined}
+          />
+          <Stat
+            label="Cash / things"
+            value={`${compactINR(giftSum.cash)} / ${compactINR(giftSum.itemValue)}`}
+            note={giftSum.goldGrams ? `gold ${Number(giftSum.goldGrams.toFixed(3))} g` : `${giftSum.items} items`}
+          />
+          <Stat
+            label="Cash invested"
+            value={giftSum.cash > 0 ? `${Math.min(100, (giftInvested / giftSum.cash) * 100).toFixed(0)}%` : "—"}
+            note={giftSum.cash > giftInvested ? `${compactINR(giftSum.cash - giftInvested)} idle` : giftSum.cash ? "all cash working" : undefined}
+            tone={giftSum.cash > 0 ? (giftSum.cash > giftInvested ? "warn" : "good") : undefined}
+          />
+          <Stat
+            label="Worth now → projected"
+            value={`${compactINR(giftWorth)} → ${compactINR(giftProjected)}`}
+            note={weak ? `${weak} investment${weak === 1 ? "" : "s"} losing to inflation` : investments.length ? "none losing to inflation" : "nothing invested yet"}
+            tone={weak ? "warn" : undefined}
+          />
+        </div>
+        {giftEvents.length ? (
+          <div className="mt-5">
+            <h3 className="mb-3 text-sm font-semibold text-ink">Received by event</h3>
+            <TopCategories
+              items={giftEvents.slice(0, 6).map((e) => ({ category: e.event, amount: e.cash + e.itemValue }))}
+              colors={eventColorMap(giftEvents)}
+              total={giftSum.cash + giftSum.itemValue}
+            />
+          </div>
+        ) : null}
       </Section>
 
       <div className="grid gap-6 xl:grid-cols-2">

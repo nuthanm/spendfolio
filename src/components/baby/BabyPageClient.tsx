@@ -14,6 +14,11 @@ import type { ChildDetails, ChildExpenseRow, ChildPlanData } from "@/lib/baby";
 import { listChildExpenses } from "@/lib/actions/baby-expenses";
 import { currentMonthKey } from "@/lib/dates";
 import { ExpensesTab } from "@/components/baby/ExpensesTab";
+import { listChildGifts, listChildInvestments } from "@/lib/actions/baby-gifts";
+import { investedByEvent, type ChildGiftRow, type ChildInvestmentRow } from "@/lib/baby-gifts";
+import { GiftsTab } from "@/components/baby/GiftsTab";
+import { GiftInvestmentsTab } from "@/components/baby/GiftInvestmentsTab";
+import { todayIsoDate } from "@/lib/dates";
 import { BabyDashboard } from "@/components/baby/BabyDashboard";
 import { ProfileTab } from "@/components/baby/ProfileTab";
 import { EducationTab } from "@/components/baby/EducationTab";
@@ -22,11 +27,13 @@ import { GoalsTab } from "@/components/baby/GoalsTab";
 import { RetirementTab } from "@/components/baby/RetirementTab";
 import { HealthTab } from "@/components/baby/HealthTab";
 
-export type BabyTab = "dashboard" | "expenses" | "profile" | "education" | "protection" | "goals" | "retirement" | "health";
+export type BabyTab = "dashboard" | "expenses" | "gifts" | "gift-investments" | "profile" | "education" | "protection" | "goals" | "retirement" | "health";
 
 const TABS: { id: BabyTab; label: string }[] = [
   { id: "dashboard", label: "Dashboard" },
   { id: "expenses", label: "Monthly expenses" },
+  { id: "gifts", label: "Gifts" },
+  { id: "gift-investments", label: "Gift investments" },
   { id: "profile", label: "Baby details" },
   { id: "education", label: "Education" },
   { id: "protection", label: "Insurance" },
@@ -60,6 +67,42 @@ export function BabyPageClient({ initialData }: { initialData: BabyData }) {
       live = false;
     };
   }, [childId]);
+
+  const [gifts, setGifts] = useState<ChildGiftRow[]>([]);
+  const [investments, setInvestments] = useState<ChildInvestmentRow[]>([]);
+  const [investEvent, setInvestEvent] = useState<string | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    Promise.all([listChildGifts(childId), listChildInvestments(childId)])
+      .then(([g, i]) => {
+        if (!live) return;
+        setGifts(g);
+        setInvestments(i);
+      })
+      .catch(() => {
+        if (!live) return;
+        setGifts([]);
+        setInvestments([]);
+      });
+    return () => {
+      live = false;
+    };
+  }, [childId]);
+
+  function reloadGifts(message: string) {
+    Promise.all([listChildGifts(childId), listChildInvestments(childId)]).then(([g, i]) => {
+      setGifts(g);
+      setInvestments(i);
+    });
+    flash(message);
+  }
+
+  function openInvestments(event?: string) {
+    setInvestEvent(event ?? null);
+    setTab("gift-investments");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   function reloadExpenses(message: string) {
     listChildExpenses(childId).then(setExpenses);
@@ -224,7 +267,7 @@ export function BabyPageClient({ initialData }: { initialData: BabyData }) {
         </div>
       </nav>
 
-      {tab === "dashboard" ? <BabyDashboard details={details} plan={plan} expenses={expenses} onOpen={setTab} /> : null}
+      {tab === "dashboard" ? <BabyDashboard details={details} plan={plan} expenses={expenses} gifts={gifts} investments={investments} onOpen={setTab} /> : null}
       {tab === "expenses" ? (
         <ExpensesTab
           childId={childId}
@@ -233,6 +276,28 @@ export function BabyPageClient({ initialData }: { initialData: BabyData }) {
           monthKey={monthKey}
           onMonthKey={setMonthKey}
           onChanged={reloadExpenses}
+        />
+      ) : null}
+      {tab === "gifts" ? (
+        <GiftsTab
+          childId={childId}
+          childName={details.name || "Baby"}
+          gifts={gifts}
+          investedByEvent={investedByEvent(investments, todayIsoDate())}
+          onChanged={reloadGifts}
+          onOpenInvestments={openInvestments}
+        />
+      ) : null}
+      {tab === "gift-investments" ? (
+        <GiftInvestmentsTab
+          childId={childId}
+          childName={details.name || "Baby"}
+          gender={details.gender}
+          gifts={gifts}
+          investments={investments}
+          initialEvent={investEvent}
+          onChanged={reloadGifts}
+          onOpenGifts={() => setTab("gifts")}
         />
       ) : null}
       {tab === "profile" ? <ProfileTab details={details} onChange={updateDetails} /> : null}

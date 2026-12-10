@@ -8,29 +8,31 @@ datasource db {
 }
 
 model User {
-  id              String    @id @default(cuid())
-  email           String    @unique
-  passwordHash    String
-  totpSecret      String?
-  totpEnabled     Boolean   @default(false)
-  totpConfirmedAt DateTime? // set after the first valid code; the secret is never shown again after this
-  totpLastStep    Int?      // last accepted TOTP time step (replay protection)
-  failedAuthCount Int       @default(0) // bad passwords + bad 2FA codes since last full sign-in
-  authLockedUntil DateTime?
-  enabledModules  String    @default("[]") // JSON array: gold | silver | house | baby
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-  sessions        Session[]
-  incomes         IncomeSource[]
-  expenses        Expense[]
-  fieldDefs       CustomFieldDef[]
-  metalHoldings   MetalHolding[]
-  metalTx         MetalTransaction[]
-  houseProfiles   HouseProfile[]
-  houseExpenses   HouseExpense[]
-  viewLinks       SpendViewLink[]
-  children        ChildPlan[]
-  childExpenses   ChildExpense[]
+  id                   String                @id @default(cuid())
+  email                String                @unique
+  passwordHash         String
+  totpSecret           String?
+  totpEnabled          Boolean               @default(false)
+  totpConfirmedAt      DateTime? // set after the first valid code; the secret is never shown again after this
+  totpLastStep         Int? // last accepted TOTP time step (replay protection)
+  failedAuthCount      Int                   @default(0) // bad passwords + bad 2FA codes since last full sign-in
+  authLockedUntil      DateTime?
+  enabledModules       String                @default("[]") // JSON array: gold | silver | house | baby
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  sessions             Session[]
+  incomes              IncomeSource[]
+  expenses             Expense[]
+  fieldDefs            CustomFieldDef[]
+  metalHoldings        MetalHolding[]
+  metalTx              MetalTransaction[]
+  houseProfiles        HouseProfile[]
+  houseExpenses        HouseExpense[]
+  viewLinks            SpendViewLink[]
+  children             ChildPlan[]
+  childExpenses        ChildExpense[]
+  childGifts           ChildGift[]
+  childGiftInvestments ChildGiftInvestment[]
 }
 
 model Session {
@@ -56,7 +58,7 @@ model IncomeSource {
   recurring Boolean  @default(true)
   cadence   String   @default("Monthly") // Monthly | Weekly | Variable — for recurring
   nextDate  String?
-  monthKey  String?  // YYYY-MM — required when recurring = false (one-time)
+  monthKey  String? // YYYY-MM — required when recurring = false (one-time)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -73,9 +75,9 @@ model Expense {
   amount       Float
   remarks      String   @default("")
   recurring    Boolean  @default(false)
-  renewalDate  String?  // next due / next month date when recurring
+  renewalDate  String? // next due / next month date when recurring
   customFields String   @default("{}") // JSON
-  monthKey     String   // YYYY-MM
+  monthKey     String // YYYY-MM
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -89,7 +91,7 @@ model CustomFieldDef {
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   label     String
-  type      String   // text | textarea | dropdown | checkbox | date | number
+  type      String // text | textarea | dropdown | checkbox | date | number
   options   String   @default("[]") // JSON array for dropdown
   sortOrder Int      @default(0)
   createdAt DateTime @default(now())
@@ -101,7 +103,7 @@ model MetalHolding {
   id          String   @id @default(cuid())
   userId      String
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  metalType   String   // gold | silver
+  metalType   String // gold | silver
   goalGrams   Float?
   goalDate    String?
   currentRate Float?
@@ -114,42 +116,42 @@ model MetalHolding {
 }
 
 model MetalTransaction {
-  id          String   @id @default(cuid())
-  userId      String
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  metalType   String   // gold | silver
-  type        String   // buy | sell
-  date        String
-  grams       Float
-  ratePerGram Float
-  itemType    String   @default("ornament") // coin | ornament
-  purity      String   @default("24k") // 24k | 22k | 18k
-  quantity    Int      @default(1)
-  goldValue   Float    @default(0)
-  makingCharge Float   @default(0)
-  gstType     String   @default("sgst") // igst | sgst
-  gstAmount   Float    @default(0)
-  igstAmount  Float    @default(0)
-  sgstAmount  Float    @default(0)
-  additionalAmount Float @default(0)
-  discountPercent Float @default(0)
-  totalAmount Float
-  note        String   @default("")
-  realizedPL  Float?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id               String   @id @default(cuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  metalType        String // gold | silver
+  type             String // buy | sell
+  date             String
+  grams            Float
+  ratePerGram      Float
+  itemType         String   @default("ornament") // coin | ornament
+  purity           String   @default("24k") // 24k | 22k | 18k
+  quantity         Int      @default(1)
+  goldValue        Float    @default(0)
+  makingCharge     Float    @default(0)
+  gstType          String   @default("sgst") // igst | sgst
+  gstAmount        Float    @default(0)
+  igstAmount       Float    @default(0)
+  sgstAmount       Float    @default(0)
+  additionalAmount Float    @default(0)
+  discountPercent  Float    @default(0)
+  totalAmount      Float
+  note             String   @default("")
+  realizedPL       Float?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
   @@index([userId, metalType])
   @@index([userId, date])
 }
 
 model HouseProfile {
-  id               String   @id @default(cuid())
+  id               String         @id @default(cuid())
   userId           String
-  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  name             String   @default("Main residence")
-  address          String   @default("")
-  propertyType     String   @default("Apartment") // Apartment | House | Land | Commercial
+  user             User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name             String         @default("Main residence")
+  address          String         @default("")
+  propertyType     String         @default("Apartment") // Apartment | House | Land | Commercial
   purchaseDate     String?
   purchasePrice    Float?
   carpetArea       Float?
@@ -158,26 +160,26 @@ model HouseProfile {
   landArea         Float?
   udsPercent       Float?
   monthlyBudget    Float?
-  tdsApplicable    Boolean  @default(false)
-  loanDetails      String   @default("{}") // JSON nested document
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  tdsApplicable    Boolean        @default(false)
+  loanDetails      String         @default("{}") // JSON nested document
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
   expenses         HouseExpense[]
 
   @@index([userId])
 }
 
 model HouseExpense {
-  id          String       @id @default(cuid())
-  userId      String
-  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  houseId     String
-  house       HouseProfile @relation(fields: [houseId], references: [id], onDelete: Cascade)
-  date        String
-  monthKey    String       @default("") // YYYY-MM
-  kind        String       @default("purchase") // purchase | living | maintenance
-  category    String
-  customLabel String       @default("")
+  id           String       @id @default(cuid())
+  userId       String
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  houseId      String
+  house        HouseProfile @relation(fields: [houseId], references: [id], onDelete: Cascade)
+  date         String
+  monthKey     String       @default("") // YYYY-MM
+  kind         String       @default("purchase") // purchase | living | maintenance
+  category     String
+  customLabel  String       @default("")
   amount       Float
   note         String       @default("")
   quantity     Float?
@@ -221,15 +223,17 @@ model SpendViewSession {
 }
 
 model ChildPlan {
-  id        String   @id @default(cuid())
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  name      String   @default("Baby")
-  details   String   @default("{}") // JSON: birth, astro, medical and growth details
-  plan      String   @default("{}") // JSON: education, protection, goals, retirement, vaccines
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  expenses  ChildExpense[]
+  id              String                @id @default(cuid())
+  userId          String
+  user            User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name            String                @default("Baby")
+  details         String                @default("{}") // JSON: birth, astro, medical and growth details
+  plan            String                @default("{}") // JSON: education, protection, goals, retirement, vaccines
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+  expenses        ChildExpense[]
+  gifts           ChildGift[]
+  giftInvestments ChildGiftInvestment[]
 
   @@index([userId])
 }
@@ -249,4 +253,46 @@ model ChildExpense {
   updatedAt DateTime  @updatedAt
 
   @@index([userId, childId, monthKey])
+}
+
+model ChildGift {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  childId     String
+  child       ChildPlan @relation(fields: [childId], references: [id], onDelete: Cascade)
+  date        String
+  event       String
+  kind        String // Cash, Gold, Silver, ... or a custom type
+  giver       String    @default("")
+  relation    String    @default("")
+  amount      Float     @default(0) // cash, or estimated value of a thing
+  item        String    @default("")
+  weightGrams Float?
+  note        String    @default("")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([userId, childId])
+}
+
+model ChildGiftInvestment {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  childId     String
+  child       ChildPlan @relation(fields: [childId], references: [id], onDelete: Cascade)
+  event       String    @default("") // gift event the money came from; "" = all gifts
+  instrument  String
+  institution String    @default("")
+  mode        String    @default("fixed") // fixed | flexible
+  startDate   String
+  amount      Float
+  closed      Boolean   @default(false)
+  note        String    @default("")
+  data        String    @default("{}") // JSON: rate, tenure, flows, value, assumptions
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([userId, childId])
 }
