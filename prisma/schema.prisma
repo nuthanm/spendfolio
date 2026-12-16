@@ -33,6 +33,8 @@ model User {
   childExpenses        ChildExpense[]
   childGifts           ChildGift[]
   childGiftInvestments ChildGiftInvestment[]
+  childSupplies        ChildSupply[]
+  childSupplyPurchases ChildSupplyPurchase[]
 }
 
 model Session {
@@ -234,6 +236,7 @@ model ChildPlan {
   expenses        ChildExpense[]
   gifts           ChildGift[]
   giftInvestments ChildGiftInvestment[]
+  supplies        ChildSupply[]
 
   @@index([userId])
 }
@@ -295,4 +298,38 @@ model ChildGiftInvestment {
   updatedAt   DateTime  @updatedAt
 
   @@index([userId, childId])
+}
+
+model ChildSupply {
+  id           String                @id @default(cuid())
+  userId       String
+  user         User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  childId      String
+  child        ChildPlan             @relation(fields: [childId], references: [id], onDelete: Cascade)
+  name         String
+  plannedPrice Float? // usual price, used until there are purchases to learn from
+  plannedDays  Int? // how long one purchase usually lasts
+  active       Boolean               @default(true) // false = no longer bought
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+  purchases    ChildSupplyPurchase[]
+
+  @@index([userId, childId])
+}
+
+model ChildSupplyPurchase {
+  id        String      @id @default(cuid())
+  userId    String
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  supplyId  String
+  supply    ChildSupply @relation(fields: [supplyId], references: [id], onDelete: Cascade)
+  date      String
+  price     Float // total paid
+  endDate   String      @default("") // approximate finish date; "" = not known
+  note      String      @default("")
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@index([userId])
+  @@index([supplyId, date])
 }

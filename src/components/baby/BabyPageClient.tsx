@@ -19,6 +19,9 @@ import { investedByEvent, type ChildGiftRow, type ChildInvestmentRow } from "@/l
 import { GiftsTab } from "@/components/baby/GiftsTab";
 import { GiftInvestmentsTab } from "@/components/baby/GiftInvestmentsTab";
 import { todayIsoDate } from "@/lib/dates";
+import { listChildSupplies } from "@/lib/actions/baby-supplies";
+import type { SupplyRow } from "@/lib/baby-supplies";
+import { SuppliesTab } from "@/components/baby/SuppliesTab";
 import { BabyDashboard } from "@/components/baby/BabyDashboard";
 import { ProfileTab } from "@/components/baby/ProfileTab";
 import { EducationTab } from "@/components/baby/EducationTab";
@@ -27,11 +30,12 @@ import { GoalsTab } from "@/components/baby/GoalsTab";
 import { RetirementTab } from "@/components/baby/RetirementTab";
 import { HealthTab } from "@/components/baby/HealthTab";
 
-export type BabyTab = "dashboard" | "expenses" | "gifts" | "gift-investments" | "profile" | "education" | "protection" | "goals" | "retirement" | "health";
+export type BabyTab = "dashboard" | "expenses" | "supplies" | "gifts" | "gift-investments" | "profile" | "education" | "protection" | "goals" | "retirement" | "health";
 
 const TABS: { id: BabyTab; label: string }[] = [
   { id: "dashboard", label: "Dashboard" },
   { id: "expenses", label: "Monthly expenses" },
+  { id: "supplies", label: "Regular items" },
   { id: "gifts", label: "Gifts" },
   { id: "gift-investments", label: "Gift investments" },
   { id: "profile", label: "Baby details" },
@@ -89,6 +93,26 @@ export function BabyPageClient({ initialData }: { initialData: BabyData }) {
       live = false;
     };
   }, [childId]);
+
+  // Tagged with the child it belongs to, so one child's list never shows under another.
+  const [supplies, setSupplies] = useState<{ childId: string; rows: SupplyRow[] | null } | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    listChildSupplies(childId)
+      .then((rows) => live && setSupplies({ childId, rows }))
+      .catch(() => live && setSupplies({ childId, rows: null }));
+    return () => {
+      live = false;
+    };
+  }, [childId]);
+
+  function reloadSupplies(message: string) {
+    listChildSupplies(childId)
+      .then((rows) => setSupplies({ childId, rows }))
+      .catch(() => setSupplies({ childId, rows: null }));
+    flash(message);
+  }
 
   function reloadGifts(message: string) {
     Promise.all([listChildGifts(childId), listChildInvestments(childId)]).then(([g, i]) => {
@@ -277,6 +301,23 @@ export function BabyPageClient({ initialData }: { initialData: BabyData }) {
           onMonthKey={setMonthKey}
           onChanged={reloadExpenses}
         />
+      ) : null}
+      {tab === "supplies" ? (
+        supplies?.childId !== childId ? (
+          <p className="font-mono text-sm text-ink-soft">Loading regular items…</p>
+        ) : supplies.rows === null ? (
+          <div role="alert" className="notice-error">Could not load the regular items. Refresh the page to try again.</div>
+        ) : (
+          <SuppliesTab
+            key={childId}
+            childId={childId}
+            childName={details.name || "Baby"}
+            supplies={supplies.rows}
+            monthKey={monthKey}
+            onMonthKey={setMonthKey}
+            onChanged={reloadSupplies}
+          />
+        )
       ) : null}
       {tab === "gifts" ? (
         <GiftsTab
