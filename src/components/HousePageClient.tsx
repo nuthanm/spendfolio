@@ -27,14 +27,16 @@ import {
 import { HouseContactsTab } from "@/components/house/HouseContactsTab";
 import { HouseDashboard } from "@/components/house/HouseDashboard";
 import { HouseSectionLedger } from "@/components/house/HouseSectionLedger";
+import { OfficialLinksTab } from "@/components/OfficialLinksTab";
 
-type HouseTab = "dashboard" | HouseSectionId | "property" | "contacts";
+type HouseTab = "dashboard" | HouseSectionId | "property" | "contacts" | "links";
 
 const TABS: { id: HouseTab; label: string }[] = [
   { id: "dashboard", label: "Dashboard" },
   ...HOUSE_SECTIONS.map((section) => ({ id: section.id as HouseTab, label: section.shortLabel })),
   { id: "property", label: "Property" },
   { id: "contacts", label: "Contacts" },
+  { id: "links", label: "Official links" },
 ];
 
 export function HousePageClient({ initialData }: { initialData: HouseTrackerData }) {
@@ -297,6 +299,8 @@ export function HousePageClient({ initialData }: { initialData: HouseTrackerData
           }}
         />
       ) : null}
+
+      {activeTab === "links" ? <OfficialLinksTab module="house" /> : null}
     </div>
   );
 }

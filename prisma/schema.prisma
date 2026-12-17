@@ -35,6 +35,7 @@ model User {
   childGiftInvestments ChildGiftInvestment[]
   childSupplies        ChildSupply[]
   childSupplyPurchases ChildSupplyPurchase[]
+  officialLinks        OfficialLink[]
 }
 
 model Session {
@@ -332,4 +333,19 @@ model ChildSupplyPurchase {
 
   @@index([userId])
   @@index([supplyId, date])
+}
+
+/// Official websites kept per module (house | baby), with the steps to follow on each.
+model OfficialLink {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  module    String // house | baby
+  title     String
+  url       String
+  steps     String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, module])
 }

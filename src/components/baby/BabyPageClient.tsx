@@ -29,8 +29,9 @@ import { ProtectionTab } from "@/components/baby/ProtectionTab";
 import { GoalsTab } from "@/components/baby/GoalsTab";
 import { RetirementTab } from "@/components/baby/RetirementTab";
 import { HealthTab } from "@/components/baby/HealthTab";
+import { OfficialLinksTab } from "@/components/OfficialLinksTab";
 
-export type BabyTab = "dashboard" | "expenses" | "supplies" | "gifts" | "gift-investments" | "profile" | "education" | "protection" | "goals" | "retirement" | "health";
+export type BabyTab = "dashboard" | "expenses" | "supplies" | "gifts" | "gift-investments" | "profile" | "education" | "protection" | "goals" | "retirement" | "health" | "links";
 
 const TABS: { id: BabyTab; label: string }[] = [
   { id: "dashboard", label: "Dashboard" },
@@ -44,6 +45,7 @@ const TABS: { id: BabyTab; label: string }[] = [
   { id: "goals", label: "Marriage & goals" },
   { id: "retirement", label: "Retirement" },
   { id: "health", label: "Vaccines & growth" },
+  { id: "links", label: "Official links" },
 ];
 
 export function BabyPageClient({ initialData }: { initialData: BabyData }) {
@@ -349,6 +351,7 @@ export function BabyPageClient({ initialData }: { initialData: BabyData }) {
       {tab === "health" ? (
         <HealthTab details={details} plan={plan} onDetails={updateDetails} onPlan={updatePlan} />
       ) : null}
+      {tab === "links" ? <OfficialLinksTab module="baby" /> : null}
 
       {dirty ? (
         <div className="sticky bottom-24 z-30 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3 shadow-[var(--shadow-soft)] md:bottom-4">
