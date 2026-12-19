@@ -78,7 +78,17 @@ export async function buildDashboard(userId: string, monthKey?: string, fyStartY
   const nowMonthKey = currentMonthKey();
   const key = monthKey || nowMonthKey;
 
-  const [incomes, expenses, expenseMonthRows, renewalRows, houseProfiles, houseExpenses] = await Promise.all([
+  const [
+    incomes,
+    expenses,
+    expenseMonthRows,
+    renewalRows,
+    houseProfiles,
+    houseExpenses,
+    childExpenseRows,
+    supplyPurchaseRows,
+    metalBuyRows,
+  ] = await Promise.all([
     prisma.incomeSource.findMany({ where: { userId } }),
     prisma.expense.findMany({
       where: { userId, monthKey: key },
@@ -102,6 +112,18 @@ export async function buildDashboard(userId: string, monthKey?: string, fyStartY
     prisma.houseExpense.findMany({
       where: { userId },
       orderBy: [{ date: "desc" }],
+    }),
+    prisma.childExpense.findMany({
+      where: { userId },
+      select: { monthKey: true, date: true, amount: true },
+    }),
+    prisma.childSupplyPurchase.findMany({
+      where: { userId },
+      select: { date: true, price: true },
+    }),
+    prisma.metalTransaction.findMany({
+      where: { userId, type: "buy" },
+      select: { metalType: true, date: true, totalAmount: true },
     }),
   ]);
 
@@ -152,8 +174,41 @@ export async function buildDashboard(userId: string, monthKey?: string, fyStartY
     );
   }
 
+  // Money that leaves through the wealth modules counts as spending too.
+  type ModuleId = "baby" | "house" | "gold" | "silver";
+  const moduleTotalsByMonth: Record<ModuleId, Map<string, number>> = {
+    baby: new Map(),
+    house: new Map(),
+    gold: new Map(),
+    silver: new Map(),
+  };
+  const addModule = (id: ModuleId, month: string, amount: number) => {
+    if (!month || !(amount > 0)) return;
+    moduleTotalsByMonth[id].set(month, (moduleTotalsByMonth[id].get(month) || 0) + amount);
+  };
+  for (const row of houseExpenses) addModule("house", row.monthKey || row.date.slice(0, 7), row.amount);
+  for (const row of childExpenseRows) addModule("baby", row.monthKey || row.date.slice(0, 7), row.amount);
+  for (const row of supplyPurchaseRows) addModule("baby", row.date.slice(0, 7), row.price);
+  for (const row of metalBuyRows) {
+    if (row.metalType === "gold" || row.metalType === "silver") {
+      addModule(row.metalType, row.date.slice(0, 7), row.totalAmount);
+    }
+  }
+  const moduleIds: ModuleId[] = ["baby", "house", "gold", "silver"];
+  const moduleTotalForMonth = (month: string) =>
+    moduleIds.reduce((sum, id) => sum + (moduleTotalsByMonth[id].get(month) || 0), 0);
+  const totalSpentForMonth = (month: string) =>
+    (expenseTotalsByMonth.get(month) || 0) + moduleTotalForMonth(month);
+
   const incomeTotal = getMonthlyIncomeTotal(key);
-  const expenseTotal = expenseTotalsByMonth.get(key) || 0;
+  const regularExpenseTotal = expenseTotalsByMonth.get(key) || 0;
+  const moduleSpend = {
+    baby: moduleTotalsByMonth.baby.get(key) || 0,
+    house: moduleTotalsByMonth.house.get(key) || 0,
+    gold: moduleTotalsByMonth.gold.get(key) || 0,
+    silver: moduleTotalsByMonth.silver.get(key) || 0,
+  };
+  const expenseTotal = totalSpentForMonth(key);
   const health = computeHealth(incomeTotal, expenseTotal);
 
   const tileMap = new Map<
@@ -179,7 +234,7 @@ export async function buildDashboard(userId: string, monthKey?: string, fyStartY
     .map(([label, bucket]) => ({
       label,
       amount: bucket.amount,
-      share: expenseTotal > 0 ? Math.round((bucket.amount / expenseTotal) * 100) : 0,
+      share: regularExpenseTotal > 0 ? Math.round((bucket.amount / regularExpenseTotal) * 100) : 0,
       items: bucket.items.sort((a, b) => b.date.localeCompare(a.date)),
     }))
     .sort((a, b) => b.amount - a.amount);
@@ -236,6 +291,9 @@ export async function buildDashboard(userId: string, monthKey?: string, fyStartY
   for (const override of recurringOverrides) {
     monthKeys.add(override.monthKey);
   }
+  for (const id of moduleIds) {
+    for (const month of moduleTotalsByMonth[id].keys()) monthKeys.add(month);
+  }
   monthKeys.add(nowMonthKey);
   monthKeys.add(key);
 
@@ -262,7 +320,7 @@ export async function buildDashboard(userId: string, monthKey?: string, fyStartY
 
   const fyMonths = visibleFyMonthKeys.map((month) => {
     const monthIncome = getMonthlyIncomeTotal(month);
-    const monthExpense = expenseTotalsByMonth.get(month) || 0;
+    const monthExpense = totalSpentForMonth(month);
     const profit = monthIncome - monthExpense;
     return {
       key: month,
@@ -293,13 +351,11 @@ export async function buildDashboard(userId: string, monthKey?: string, fyStartY
   }));
 
   // Calculate house expenses across every property
-  const currentMonthHouseExpenses = houseExpenses
-    .filter((e) => (e.monthKey || e.date.slice(0, 7)) === key)
-    .reduce((sum, e) => sum + e.amount, 0);
+  const currentMonthHouseExpenses = moduleSpend.house;
 
   const totalHouseExpenses = houseExpenses.reduce((sum, e) => sum + e.amount, 0);
 
-  let loanInfo = {
+  const loanInfo = {
     outstanding: 0,
     sanctioned: 0,
     emorOutstanding: 0,
@@ -326,6 +382,8 @@ export async function buildDashboard(userId: string, monthKey?: string, fyStartY
     isCurrent: key === currentMonthKey(),
     incomeTotal,
     expenseTotal,
+    regularExpenseTotal,
+    moduleSpend,
     health,
     tiles,
     recurringTiles,

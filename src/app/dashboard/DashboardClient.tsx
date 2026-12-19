@@ -279,7 +279,16 @@ function BufferHero({ data }: { data: Dash }) {
         </div>
         <div className="grid flex-1 grid-cols-2 content-start gap-3">
           <MiniStat label="Income" value={formatINR(incomeTotal)} note="all sources" />
-          <MiniStat label="Spent" value={formatINR(expenseTotal)} note={isCurrent ? "so far" : "this month"} />
+          <MiniStat
+            label="Spent"
+            value={formatINR(expenseTotal)}
+            note={`${isCurrent ? "so far" : "this month"} · all categories`}
+          />
+          <MiniStat label="Regular expenses" value={formatINR(data.regularExpenseTotal)} note="Expenses page" />
+          <MiniStat label="Baby expenses" value={formatINR(data.moduleSpend.baby)} note="expenses + supplies" />
+          <MiniStat label="House expenses" value={formatINR(data.moduleSpend.house)} note="all properties" />
+          <MiniStat label="Gold expenses" value={formatINR(data.moduleSpend.gold)} note="purchases" />
+          <MiniStat label="Silver expenses" value={formatINR(data.moduleSpend.silver)} note="purchases" />
         </div>
       </div>
     </Card>
